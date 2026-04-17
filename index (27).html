@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Nine Men Morris | Real Money</title>
+
+
+
+
+
+<style>
+
+
+
+
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+:root{
+  --g:#C8A84B;--g2:#E8C96A;--g3:#8B6914;
+  --c1:#1a1a1a;--c2:#111;--bg:#080f08;
+  --r:#c62828;--gr:#2E7D32;--d:#6a5a3a;--wa:#25D366;
+  --board-light:#C8944A;--board-dark:#8B5E2A;
+  --line:#5a3010;
+  --easy:#2E7D32;--med:#F57F17;--hard:#B71C1C;
+}
+html,body{height:100%;overflow-x:hidden;overscroll-behavior:none;}
+body{background:linear-gradient(155deg,#080f08,#040804);min-height:100vh;font-family:'Segoe UI',Arial,sans-serif;color:#fff;padding-bottom:68px;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes waGlow{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 0 0 14px rgba(37,211,102,0)}}
+@keyframes rotateBg{to{transform:rotate(360deg)}}
+@keyframes killPop{0%{transform:scale(1);opacity:1}30%{transform:scale(1.5);opacity:1}60%{transform:scale(.4);opacity:.4}100%{transform:scale(0);opacity:0}}
+@keyframes placeIn{0%{transform:scale(0) rotate(-180deg);opacity:0}70%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes flyParticle{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-90px) scale(.2);opacity:0}}
+@keyframes goldPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,168,75,0)}50%{box-shadow:0 0 20px 4px rgba(200,168,75,.3)}}
+@keyframes winBounce{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes spinSlowIn{from{transform:rotate(-20deg) scale(.95)}to{transform:rotate(0) scale(1)}}
+@keyframes slideIn{from{transform:translateX(30px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── AUTH SCREEN ── */
+.auth-screen{
+  position:fixed;inset:0;z-index:999;
+  background:linear-gradient(155deg,#080f08,#040804);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;overflow-y:auto;
+}
+.auth-card{
+  background:linear-gradient(145deg,#161616,#0e0e0e);
+  border:1.5px solid rgba(200,168,75,.35);
+  border-radius:28px;padding:28px 24px;
+  max-width:410px;width:100%;
+  box-shadow:0 20px 60px rgba(0,0,0,.7),0 0 0 1px rgba(200,168,75,.1);
+  animation:popIn .38s cubic-bezier(.34,1.56,.64,1);
+}
+.auth-brand{text-align:center;margin-bottom:24px;}
+.auth-brand-icon{
+  width:70px;height:70px;margin:0 auto 12px;
+  background:linear-gradient(135deg,#1a2a10,#0c1a05);
+  border:2px solid rgba(200,168,75,.4);border-radius:18px;
+  display:flex;align-items:center;justify-content:center;font-size:32px;
+  box-shadow:0 8px 20px rgba(0,0,0,.4);
+}
+.auth-brand h1{font-size:20px;font-weight:900;letter-spacing:.5px;}
+.auth-brand h1 span{background:linear-gradient(135deg,#C8A84B,#E8C96A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-brand p{font-size:10px;color:var(--d);letter-spacing:2.5px;margin-top:4px;}
+
+.auth-tabs{display:flex;background:#0a0a0a;border:1px solid rgba(200,168,75,.1);padding:4px;border-radius:50px;margin-bottom:22px;}
+.auth-tab{flex:1;padding:10px;border-radius:50px;text-align:center;font-weight:700;font-size:13px;cursor:pointer;color:rgba(255,255,255,.35);transition:all .22s;border:none;background:transparent;}
+.auth-tab.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#000;box-shadow:0 3px 10px rgba(200,168,75,.3);}
+
+.fld{margin-bottom:15px;}
+.fld label{font-size:9px;color:rgba(200,168,75,.6);letter-spacing:1.8px;display:block;margin-bottom:6px;}
+.fld input{
+  background:rgba(255,255,255,.04);
+  border:1.5px solid rgba(200,168,75,.2);
+  border-radius:13px;padding:12px 15px;width:100%;
+  color:#fff;font-size:14px;outline:none;
+  transition:border-color .2s,background .2s;font-family:inherit;
+}
+.fld input:focus{border-color:var(--g);background:rgba(200,168,75,.06);}
+.fld input.err{border-color:#ef5350!important;animation:shake .32s;}
+.fld input.ok{border-color:#66BB6A!important;}
+
+.ps-bar{height:3px;border-radius:2px;margin-top:6px;background:#1a1a1a;overflow:hidden;}
+.ps-fill{height:100%;border-radius:2px;width:0;transition:width .3s,background .3s;}
+.ps-label{font-size:10px;margin-top:4px;color:var(--d);}
+
+.auth-err{background:rgba(239,83,80,.1);border:1px solid rgba(239,83,80,.3);border-radius:11px;padding:10px 13px;color:#ef5350;font-size:12px;margin-bottom:13px;display:none;line-height:1.5;}
+.auth-suc{background:rgba(102,187,106,.1);border:1px solid rgba(102,187,106,.3);border-radius:11px;padding:10px 13px;color:#66BB6A;font-size:13px;font-weight:700;margin-bottom:13px;display:none;text-align:center;}
+
+.btn-auth{background:linear-gradient(135deg,var(--g),var(--g2),var(--g3));border:none;padding:14px;border-radius:50px;font-weight:800;font-size:14px;color:#000;cursor:pointer;width:100%;box-shadow:0 5px 16px rgba(200,168,75,.35);transition:all .2s;letter-spacing:.3px;}
+.btn-auth:active{transform:scale(.96);}
+.btn-auth:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.auth-switch{text-align:center;font-size:12px;color:rgba(255,255,255,.3);margin-top:15px;}
+.auth-switch a{color:var(--g);cursor:pointer;text-decoration:none;font-weight:700;}
+
+/* ── GAME APP ── */
+.app-wrap{max-width:540px;margin:0 auto;padding:0 10px;}
+
+/* TOP NAV */
+.tnav{
+  background:linear-gradient(135deg,#0d160d,#080808);
+  border-bottom:1px solid rgba(200,168,75,.15);
+  padding:9px 14px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:80;
+  box-shadow:0 2px 16px rgba(0,0,0,.5);
+}
+.tlogo{font-size:17px;font-weight:900;letter-spacing:.5px;}
+.tlogo .gl{background:linear-gradient(135deg,#C8A84B,#E8C96A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tnav-acts{display:flex;gap:8px;align-items:center;}
+.tni{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;transition:all .18s;}
+.tni.out{background:rgba(200,168,75,.08);border:1px solid rgba(200,168,75,.2);}
+.tni.wa{background:var(--wa);box-shadow:0 2px 8px rgba(37,211,102,.35);}
+.user-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#000;cursor:pointer;border:2px solid rgba(200,168,75,.4);}
+
+/* TOP 5 TABS */
+.top5{background:linear-gradient(135deg,#0d160d,#080808);padding:7px 10px;display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid rgba(200,168,75,.08);scrollbar-width:none;}
+.top5::-webkit-scrollbar{display:none;}
+.t5i{flex-shrink:0;background:rgba(200,168,75,.07);border:1px solid rgba(200,168,75,.14);border-radius:50px;padding:6px 12px;display:flex;align-items:center;gap:5px;cursor:pointer;font-size:11px;font-weight:700;color:rgba(255,255,255,.55);transition:all .18s;white-space:nowrap;}
+.t5i:active{background:linear-gradient(135deg,var(--g),var(--g2));color:#000;border-color:var(--g);}
+
+/* HERO BALANCE */
+.hero{background:linear-gradient(135deg,#0d160d,#080808);border-bottom:1px solid rgba(200,168,75,.08);padding:12px 14px;position:relative;overflow:hidden;}
+.hero-glow{position:absolute;top:-80%;left:-80%;width:260%;height:260%;background:radial-gradient(circle,rgba(200,168,75,.04),transparent 55%);animation:rotateBg 40s linear infinite;pointer-events:none;}
+.hero-content{position:relative;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.hero-bal .lbl{font-size:9px;color:rgba(200,168,75,.5);letter-spacing:2px;}
+.hero-bal .val{font-size:24px;font-weight:900;color:var(--g);line-height:1.1;}
+.hero-bal .sub{font-size:11px;color:rgba(255,255,255,.35);margin-top:3px;}
+.hero-user{display:flex;align-items:center;gap:9px;}
+.hero-av{width:44px;height:44px;border-radius:50%;border:2px solid var(--g);background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#000;}
+.hero-info .nm{font-size:13px;font-weight:700;}
+.hero-info .em{font-size:10px;color:var(--d);}
+.hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px;position:relative;}
+
+/* PAGES */
+.page{display:none;}
+.page.on{display:block;animation:fadeUp .28s ease;}
+
+/* ── GAME SETUP MODAL (like screenshot 1) ── */
+.setup-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);
+  z-index:850;display:none;align-items:flex-end;justify-content:center;padding:0;
+}
+.setup-overlay.on{display:flex;animation:fadeUp .25s ease;}
+.setup-sheet{
+  background:#1e1e1e;border-radius:26px 26px 0 0;padding:28px 24px 36px;
+  width:100%;max-width:540px;
+  box-shadow:0 -10px 40px rgba(0,0,0,.6);
+  animation:slideIn .3s ease;
+  max-height:90vh;overflow-y:auto;
+}
+.setup-close{
+  position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:none;color:#fff;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.setup-title{font-size:24px;font-weight:800;margin-bottom:22px;}
+.setup-sec{margin-bottom:22px;}
+.setup-sec label{font-size:13px;font-weight:600;color:rgba(255,255,255,.6);display:block;margin-bottom:10px;}
+.setup-opts{display:flex;gap:10px;flex-wrap:wrap;}
+.sopt{
+  padding:10px 20px;border-radius:50px;border:2px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);
+  font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.sopt.on{border-color:#fff;background:transparent;color:#fff;font-weight:700;}
+.sopt.easy.on{border-color:var(--easy);color:var(--easy);}
+.sopt.med.on{border-color:var(--med);color:var(--med);}
+.sopt.hard.on{border-color:var(--hard);color:var(--hard);}
+.setup-start{
+  background:#fff;color:#000;border:none;padding:16px;border-radius:50px;
+  font-weight:800;font-size:16px;width:100%;cursor:pointer;margin-top:10px;
+  transition:all .2s;
+}
+.setup-start:active{transform:scale(.97);}
+
+/* ── GAME AREA ── */
+.gsec{padding:0 10px;}
+.ghead{display:flex;align-items:center;justify-content:space-between;padding:8px 0 6px;gap:7px;}
+.ghead-side{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:50px;padding:7px 13px;display:flex;align-items:center;gap:8px;}
+.gpiece{width:22px;height:22px;border-radius:50%;flex-shrink:0;}
+.gpiece.w{background:radial-gradient(circle at 35% 35%,#fff,#ccc,#999);}
+.gpiece.b{background:radial-gradient(circle at 35% 35%,#555,#111,#000);border:1px solid #666;}
+.ginfo .lbl{font-size:8px;color:rgba(255,255,255,.35);letter-spacing:1px;}
+.ginfo .cnt{font-size:18px;font-weight:800;line-height:1;}
+
+/* TIMER */
+.tmr{position:relative;width:48px;height:48px;flex-shrink:0;display:none;}
+.tmr svg{transform:rotate(-90deg);}
+.tmr-bg{fill:none;stroke:#222;stroke-width:4;}
+.tmr-ring{fill:none;stroke:var(--g);stroke-width:4;stroke-linecap:round;stroke-dasharray:188;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s;}
+.tmr-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:800;color:var(--g);}
+
+/* BOARD WRAPPER */
+.board-wrap{
+  background:linear-gradient(145deg,#1a1308,#0e0b04);
+  border-radius:22px;padding:12px;margin-bottom:10px;
+  box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(200,168,75,.12);
+  animation:goldPulse 5s ease-in-out infinite;
+  position:relative;
+}
+.diff-badge{
+  position:absolute;top:8px;right:8px;z-index:5;
+  font-size:9px;font-weight:800;padding:3px 8px;border-radius:50px;letter-spacing:.5px;
+}
+.diff-badge.easy{background:rgba(46,125,50,.2);color:#4CAF50;border:1px solid rgba(76,175,80,.3);}
+.diff-badge.med{background:rgba(245,127,23,.2);color:#FFA726;border:1px solid rgba(255,167,38,.3);}
+.diff-badge.hard{background:rgba(183,28,28,.2);color:#EF5350;border:1px solid rgba(239,83,80,.3);}
+
+canvas#gc{display:block;width:100%;height:auto;max-width:490px;margin:0 auto;touch-action:none;cursor:pointer;border-radius:14px;}
+
+.fly-badge{text-align:center;margin:6px 0;display:none;}
+.fly-badge span{background:linear-gradient(135deg,#3d0b5a,#6a1b96);border:1px solid #ba68c8;border-radius:50px;padding:4px 14px;font-size:10px;font-weight:700;color:#e1bee7;display:inline-block;}
+
+/* STATUS ROW */
+.status-row{
+  background:rgba(200,168,75,.04);border-left:3px solid var(--g);
+  border-radius:12px;padding:8px 12px;margin-bottom:8px;
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:11px;
+}
+.msg-box{
+  background:rgba(200,168,75,.04);border:1px solid rgba(200,168,75,.1);
+  border-radius:12px;padding:9px 13px;margin-bottom:10px;
+  text-align:center;font-size:12px;color:var(--g);min-height:36px;
+  display:flex;align-items:center;justify-content:center;
+}
+.win-bar{height:5px;border-radius:3px;margin-bottom:10px;background:#1a1a1a;overflow:hidden;display:flex;}
+.win-bar-p{background:linear-gradient(90deg,#42A5F5,#1565C0);transition:width .5s ease;}
+.win-bar-a{background:linear-gradient(90deg,#EF5350,#B71C1C);transition:width .5s ease;}
+
+/* BET CONTROLS */
+.bcard{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.12);border-radius:20px;padding:14px;margin-bottom:10px;}
+.bcard-lbl{font-size:9px;color:rgba(200,168,75,.5);letter-spacing:2px;margin-bottom:8px;}
+.bet-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.bchip{background:rgba(255,255,255,.04);border:1.5px solid rgba(200,168,75,.2);border-radius:40px;padding:7px 14px;font-weight:700;color:rgba(200,168,75,.6);cursor:pointer;font-size:13px;transition:all .15s;}
+.bchip.on{background:linear-gradient(135deg,var(--g),var(--g2));color:#000;border-color:transparent;box-shadow:0 3px 10px rgba(200,168,75,.3);}
+.bchip:active{transform:scale(.93);}
+.bet-inp{background:rgba(255,255,255,.04);border:1.5px solid rgba(200,168,75,.2);border-radius:12px;padding:10px;width:100%;color:var(--g);font-size:13px;font-weight:700;text-align:center;outline:none;font-family:inherit;transition:border-color .2s;}
+.bet-inp:focus{border-color:var(--g);}
+.bet-inp::placeholder{color:rgba(200,168,75,.25);}
+.game-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;}
+
+/* PAY LOGOS */
+.paylogos{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:rgba(255,255,255,.03);border-radius:50px;margin-bottom:10px;}
+.plg{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);}
+
+/* HISTORY */
+.hscroll{max-height:140px;overflow-y:auto;scrollbar-width:thin;}
+.hrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px;}
+.c-win{color:#66BB6A;font-weight:700;}.c-loss{color:#EF5350;font-weight:700;}.c-dep{color:#42A5F5;font-weight:700;}.c-wit{color:#FFA726;font-weight:700;}
+
+/* PAYMENT PAGE */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.pay-card{
+  background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);
+  border-radius:14px;padding:11px 9px;cursor:pointer;
+  display:flex;align-items:center;gap:9px;position:relative;
+  transition:all .18s;
+}
+.pay-card:active,.pay-card.sel{border-color:var(--g);background:rgba(200,168,75,.07);box-shadow:0 0 14px rgba(200,168,75,.18);}
+.pay-logo-box{width:48px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+.pay-nm{font-size:12px;font-weight:700;flex:1;}
+.pay-bonus{position:absolute;top:5px;right:5px;background:#c62828;color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:4px;}
+.dep-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px;}
+.damt{background:rgba(255,255,255,.04);border:1.5px solid rgba(200,168,75,.18);border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;font-size:12px;color:rgba(200,168,75,.6);cursor:pointer;transition:all .15s;}
+.damt:active,.damt.on{background:var(--g);color:#000;border-color:transparent;}
+.dep-promo{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.14);border-radius:14px;padding:13px;margin-bottom:11px;}
+
+/* SPIN */
+.spin-card{background:linear-gradient(135deg,#0a1f0a,#051205);border:1.5px solid rgba(46,125,50,.3);border-radius:20px;padding:20px;text-align:center;margin-bottom:10px;}
+.sww{position:relative;width:270px;height:290px;margin:0 auto 14px;}
+.sw-ptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);z-index:10;}
+.spin-res{font-size:14px;font-weight:700;color:var(--g);text-align:center;min-height:22px;margin-bottom:13px;}
+
+/* SUPPORT */
+.chat-card{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.1);border-radius:18px;overflow:hidden;margin-bottom:10px;}
+.chat-hdr{background:linear-gradient(135deg,#1B5E20,#2E7D32);padding:11px 14px;display:flex;align-items:center;gap:10px;}
+.chat-av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.onl{width:7px;height:7px;border-radius:50%;background:#4eff91;display:inline-block;margin-left:4px;}
+.chat-msgs{background:#080808;padding:10px;max-height:220px;overflow-y:auto;scrollbar-width:thin;}
+.cm{margin-bottom:6px;font-size:12px;line-height:1.5;}
+.cbot{color:var(--g);}.cusr{color:#fff;text-align:right;}
+.ct{font-size:9px;color:var(--d);display:block;margin-top:1px;}
+.chat-foot{padding:8px;background:rgba(255,255,255,.02);display:flex;gap:7px;}
+.chat-lim{font-size:10px;color:var(--d);text-align:center;padding:2px 8px 6px;background:rgba(255,255,255,.02);}
+
+/* PROFILE */
+.prof-av{width:76px;height:76px;border-radius:50%;background:linear-gradient(135deg,var(--g),var(--g2));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#000;margin:0 auto 10px;border:3px solid var(--g);box-shadow:0 0 20px rgba(200,168,75,.3);}
+.prof-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0;}
+.pstat{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.12);border-radius:14px;padding:10px;text-align:center;}
+.pstat .pv{font-size:16px;font-weight:800;color:var(--g);}
+.pstat .pk{font-size:9px;color:var(--d);letter-spacing:1px;margin-top:2px;}
+.pmenu-row{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.1);border-radius:15px;padding:12px 14px;margin-bottom:8px;cursor:pointer;transition:all .15s;}
+.pmenu-row:active{background:rgba(200,168,75,.07);}
+.pmenu-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.pmenu-inf{flex:1;}
+.pmenu-inf h4{font-size:12px;font-weight:700;}
+.pmenu-inf p{font-size:10px;color:var(--d);}
+
+/* VIP */
+.vip-card{background:linear-gradient(135deg,#2d1f00,#1a1208);border:1.5px solid rgba(200,168,75,.3);border-radius:16px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:12px;}
+
+/* OFFERS */
+.offer-card{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.12);border-radius:16px;padding:13px;margin-bottom:9px;display:flex;align-items:center;gap:12px;}
+.offer-badge{margin-left:auto;background:linear-gradient(135deg,var(--g),var(--g2));color:#000;font-size:10px;font-weight:800;padding:3px 10px;border-radius:50px;white-space:nowrap;}
+
+/* REF */
+.rcode-box{background:rgba(255,255,255,.03);border:1px dashed rgba(200,168,75,.28);border-radius:13px;padding:12px;text-align:center;margin-bottom:11px;}
+.rsrow{display:flex;gap:7px;flex-wrap:wrap;}
+.rsb{flex:1;min-width:75px;padding:9px;border-radius:50px;font-weight:700;font-size:11px;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;}
+.rsb:active{transform:scale(.95);}
+.rswa{background:#25D366;color:#fff;}
+.rsig{background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);color:#fff;}
+.rscopy{background:rgba(200,168,75,.1);border:1.5px solid var(--g)!important;color:var(--g);}
+
+/* BUTTONS */
+.btn-gold{background:linear-gradient(135deg,var(--g),var(--g2),var(--g3));border:none;padding:13px 16px;border-radius:50px;font-weight:800;font-size:13px;color:#000;cursor:pointer;width:100%;box-shadow:0 4px 14px rgba(200,168,75,.28);transition:all .2s;letter-spacing:.2px;}
+.btn-gold:active{transform:scale(.96);}
+.btn-out{background:rgba(200,168,75,.07);border:1.5px solid rgba(200,168,75,.22);padding:11px 14px;border-radius:50px;font-weight:700;color:var(--g);cursor:pointer;width:100%;font-size:12px;transition:all .2s;}
+.btn-out:active{background:rgba(200,168,75,.15);}
+.btn-red{background:linear-gradient(135deg,var(--r),#7a0000);border:none;padding:8px 15px;border-radius:50px;font-weight:700;color:#fff;cursor:pointer;font-size:12px;transition:all .18s;}
+.btn-red:active{transform:scale(.95);}
+.btn-grn{background:linear-gradient(135deg,var(--gr),#145214);border:none;padding:13px 16px;border-radius:50px;font-weight:800;color:#fff;cursor:pointer;width:100%;font-size:13px;transition:all .2s;}
+.btn-grn:active{transform:scale(.96);}
+.inp{background:rgba(255,255,255,.04);border:1.5px solid rgba(200,168,75,.2);border-radius:12px;padding:11px 13px;width:100%;color:#fff;font-size:14px;outline:none;margin-bottom:9px;font-family:inherit;transition:border-color .2s;}
+.inp:focus{border-color:var(--g);}
+.inp::placeholder{color:rgba(200,168,75,.2);}
+.inp-lbl{font-size:9px;color:rgba(200,168,75,.5);letter-spacing:1.5px;margin-bottom:4px;}
+.pnote{background:rgba(255,165,0,.07);border:1px solid rgba(255,165,0,.2);border-radius:10px;padding:9px;margin-bottom:10px;font-size:11px;color:#FFA726;line-height:1.6;}
+.sec-title{font-size:17px;font-weight:900;color:var(--g);padding:10px 0 12px;}
+.card{background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.1);border-radius:20px;padding:14px;margin-bottom:11px;}
+.card h4{font-size:13px;font-weight:700;color:var(--g);margin-bottom:9px;}
+
+/* MODALS */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);z-index:900;align-items:center;justify-content:center;padding:14px;}
+.modal.on{display:flex;animation:fadeUp .22s ease;}
+.modal-box{background:linear-gradient(145deg,#161616,#0e0e0e);border:1.5px solid rgba(200,168,75,.3);border-radius:26px;padding:20px;max-width:400px;width:100%;max-height:88vh;overflow-y:auto;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.7);}
+.modal-box h3{color:var(--g);font-size:16px;margin-bottom:14px;font-weight:900;}
+.modal-close{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.res-icon{font-size:64px;text-align:center;margin-bottom:8px;animation:winBounce 1s ease infinite;}
+.res-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:5px;}
+.res-msg{color:var(--d);text-align:center;font-size:12px;margin-bottom:5px;}
+.res-amt{font-size:20px;font-weight:800;color:var(--g);text-align:center;margin-bottom:16px;}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:90;background:linear-gradient(135deg,#0d160d,#080808);border-top:1px solid rgba(200,168,75,.15);display:flex;width:100%;box-shadow:0 -4px 20px rgba(0,0,0,.5);}
+.bni{flex:1;padding:9px 2px 11px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .15s;position:relative;min-height:60px;justify-content:center;}
+.bni .ico{font-size:22px;line-height:1;transition:transform .15s;}
+.bni .lbl{font-size:10px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.3px;}
+.bni.on .lbl{color:var(--g);}
+.bni.on .ico{filter:drop-shadow(0 0 6px rgba(200,168,75,.7));}
+.bni.on::before{content:'';position:absolute;top:0;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);}
+.bni:active .ico{transform:scale(.82);}
+.bni.wa-nav .ico{background:linear-gradient(135deg,var(--wa),#0f9b4e);border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin-top:-16px;font-size:22px;box-shadow:0 4px 16px rgba(37,211,102,.5),0 0 0 3px #0d160d;animation:waGlow 2.5s infinite;}
+.bni.wa-nav .lbl{color:var(--wa);}
+
+/* PARTICLES */
+.part{position:fixed;pointer-events:none;z-index:600;animation:flyParticle 1.8s ease-out forwards;}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(0);background:linear-gradient(135deg,#1c1808,#0e0b05);color:var(--g);padding:10px 20px;border-radius:50px;font-weight:700;z-index:1100;border:1px solid rgba(200,168,75,.4);white-space:nowrap;font-size:12px;pointer-events:none;box-shadow:0 5px 20px rgba(0,0,0,.5);}
+
+/* WA FLOAT */
+.wa-float{position:fixed;bottom:76px;right:14px;width:50px;height:50px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;text-decoration:none;z-index:88;animation:waGlow 2.2s infinite;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+.wa-float svg{width:28px;height:28px;}
+
+@media(max-width:360px){.tlogo{font-size:15px;}.hero-bal .val{font-size:20px;}.bni .ico{font-size:20px;}}
+
+/* ─── SPIN MODAL (shows after login) ─── */
+#spinModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);z-index:950;align-items:center;justify-content:center;padding:18px;}
+#spinModal.on{display:flex;animation:fadeIn .3s ease;}
+.spin-modal-inner{background:linear-gradient(145deg,#1a2e1a,#0d1a0d);border:2px solid #C8A84B;border-radius:26px;padding:22px;max-width:360px;width:100%;text-align:center;position:relative;}
+.spin-modal-close{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.spin-modal-title{font-size:20px;font-weight:900;color:#C8A84B;margin-bottom:4px;}
+.spin-modal-sub{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px;}
+.spin-modal-wrap{position:relative;width:260px;height:278px;margin:0 auto 14px;}
+.spin-modal-ptr{position:absolute;top:-2px;left:50%;transform:translateX(-50%);z-index:10;}
+.spin-modal-res{font-size:14px;font-weight:700;color:#C8A84B;min-height:22px;margin-bottom:12px;}
+
+
+@keyframes cp{0%,100%{opacity:.3;transform:scale(.7)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes connBar{from{width:0}to{width:100%}}
+.cm cbot strong{color:#1B5E20;}
+
+
+
+/* ── BIGGER BUTTONS ── */
+.btn-gold{padding:13px 18px!important;font-size:14px!important;min-height:44px;}
+.btn-out{padding:11px 15px!important;font-size:13px!important;min-height:44px;}
+.btn-red{padding:11px 20px!important;font-size:14px!important;min-height:44px;}
+.game-btns .btn-gold{font-size:15px!important;padding:14px!important;}
+.game-btns .btn-out{font-size:14px!important;padding:12px!important;}
+/* Connect button bigger */
+#connectBtn{min-height:50px!important;font-size:16px!important;padding:16px!important;}
+/* Bet chips */
+.chip{padding:10px 16px!important;font-size:13px!important;min-height:40px;}
+/* Bottom nav bigger labels */
+.bnav-lbl{font-size:12px!important;}
+
+
+/* ── TOPNAV SUPPORT BUTTON ── */
+.tnav{background:linear-gradient(135deg,#0d160d,#080808);border-bottom:1px solid rgba(200,168,75,.18);padding:9px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+/* ── BIGGER CONNECT BUTTON ── */
+#connectBtn{font-size:17px!important;min-height:56px!important;letter-spacing:2px!important;}
+/* ── ALL BUTTONS BIGGER ── */
+.btn-gold,.btn-grn,.btn-out{min-height:46px;font-size:14px;}
+.btn-red{min-height:44px;font-size:13px;padding:10px 18px;}
+.bchip{padding:10px 16px!important;min-height:40px;font-size:13px;}
+
+</style>
+</head>
+<body>
+
+
+
+
+
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">♟️</div>
+      <h1><span>NINE MEN</span> MORRIS</h1>
+      <p>REAL MONEY ARENA</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab on" id="tabL" onclick="swTab('login')">Login</button>
+      <button class="auth-tab" id="tabS" onclick="swTab('signup')">Sign Up</button>
+    </div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="auth-suc" id="authSuc"></div>
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="fld"><label>EMAIL ADDRESS</label><input type="email" id="lEm" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="fld"><label>PASSWORD</label><input type="password" id="lPw" placeholder="Enter password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn-auth" id="loginBtn" onclick="doLogin()">Login to Game</button>
+      <div class="auth-switch">No account? <a onclick="swTab('signup')">Sign Up Free</a></div>
+    </div>
+    <!-- SIGNUP -->
+    <div id="signupForm" style="display:none">
+      <div class="fld"><label>FULL NAME</label><input type="text" id="sNm" placeholder="Your full name" autocomplete="name"></div>
+      <div class="fld"><label>EMAIL ADDRESS</label><input type="email" id="sEm" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="fld">
+        <label>PASSWORD <span id="psTxt" class="ps-label">(min 8 characters)</span></label>
+        <input type="password" id="sPw" placeholder="Create strong password" autocomplete="new-password" oninput="checkPStr(this.value)" onkeydown="if(event.key==='Enter')doSignup()">
+        <div class="ps-bar"><div class="ps-fill" id="psFill"></div></div>
+      </div>
+      <button class="btn-auth" id="signupBtn" onclick="doSignup()">Create Account — Free</button>
+      <div class="auth-switch">Already have account? <a onclick="swTab('login')">Login</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GAME SETUP SHEET ═══ -->
+<!-- Setup overlay - auto skipped, Hard+20s always -->
+<div class="setup-overlay" id="setupOverlay" style="display:none!important">
+  <div class="setup-sheet">
+    <button class="setup-close" onclick="closeSetup()">✕</button>
+    <div class="setup-title">New game</div>
+    <div class="setup-sec"><label>Timer</label>
+      <div class="setup-opts">
+        <div class="sopt" id="so-nolimit" onclick="selTimer('none',this)">No limit</div>
+        <div class="sopt" id="so-30s" onclick="selTimer('30',this)">30s</div>
+        <div class="sopt on" id="so-20s" onclick="selTimer('20',this)">20s</div>
+        <div class="sopt" id="so-15s" onclick="selTimer('15',this)">15s</div>
+      </div>
+    </div>
+    <div class="setup-sec"><label>AI difficulty</label>
+      <div class="setup-opts">
+        <div class="sopt easy" id="so-easy" onclick="selDiff('easy',this)">Easy</div>
+        <div class="sopt med" id="so-med" onclick="selDiff('medium',this)">Medium</div>
+        <div class="sopt hard on" id="so-hard" onclick="selDiff('hard',this)">Hard</div>
+      </div>
+    </div>
+    <button class="setup-start" onclick="doStartGame()">Start game</button>
+  </div>
+</div>
+
+<!-- ═══ MAIN APP ═══ -->
+<div id="mainApp" style="display:none">
+
+<!-- TOP NAV -->
+<div class="tnav">
+  <div class="tlogo"><span class="gl">NINE MEN</span> MORRIS</div>
+  <div class="tnav-acts">
+    <div onclick="goPage('support')" style="display:flex;align-items:center;gap:5px;background:linear-gradient(135deg,#1B5E20,#2E7D32);border-radius:50px;padding:5px 11px 5px 8px;cursor:pointer;box-shadow:0 2px 8px rgba(37,211,102,.3)">
+      <span style="font-size:16px">🎧</span>
+      <span style="font-size:10px;font-weight:700;color:#fff">Support</span>
+      <span style="width:6px;height:6px;border-radius:50%;background:#4eff91;display:inline-block;margin-left:2px"></span>
+    </div>
+    <div class="user-av" id="topAv" onclick="goPage('profile')">A</div>
+  </div>
+</div>
+
+<!-- TOP 5 TABS -->
+<div class="top5">
+  <div class="t5i" onclick="doShareRef()"><span>🎁</span>Invitation</div>
+  <div class="t5i" onclick="goPage('offers')"><span>🆕</span>New Player</div>
+  <div class="t5i" onclick="goPage('deposit')"><span>💰</span>Deposit</div>
+  <div class="t5i" onclick="goPage('spin')"><span>🎡</span>Spin</div>
+  <div class="t5i" onclick="goPage('vip')"><span>👑</span>VIP</div>
+</div>
+
+<div class="app-wrap">
+
+<!-- ════ HOME PAGE ════ -->
+<div id="pg-home" class="page on">
+  <div class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-bal">
+        <div class="lbl">TOTAL BALANCE</div>
+        <div class="val">Rs <span id="balEl">0</span></div>
+        <div class="sub">Wins: Rs <span id="winEl">0</span> &nbsp;|&nbsp; Games: <span id="gmEl">0</span></div>
+      </div>
+      <div class="hero-user">
+        <div class="hero-av" id="heroAv">A</div>
+        <div class="hero-info">
+          <div class="nm" id="heroNm">Player</div>
+          <div class="em" id="heroEm">-</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <button class="btn-grn" onclick="goPage('deposit')">💰 DEPOSIT</button>
+      <button class="btn-out" onclick="openWit()">💸 WITHDRAW</button>
+    </div>
+  </div>
+
+  <div class="gsec">
+    <!-- GAME HEAD -->
+    <div class="ghead">
+      <div class="ghead-side">
+        <div class="gpiece w"></div>
+        <div class="ginfo"><div class="lbl">YOU</div><div class="cnt" id="pPcs">9</div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="tmr" id="tmrDiv">
+          <svg width="48" height="48" viewBox="0 0 48 48">
+            <circle class="tmr-bg" cx="24" cy="24" r="20"/>
+            <circle class="tmr-ring" id="tmrRing" cx="24" cy="24" r="20"/>
+          </svg>
+          <div class="tmr-num" id="tmrNum">15</div>
+        </div>
+        <button class="btn-red" onclick="openSetup()">⚙️ NEW</button>
+        <button class="btn-red" onclick="resetGame()">↺</button>
+      </div>
+      <div class="ghead-side" style="flex-direction:row-reverse">
+        <div class="gpiece b"></div>
+        <div class="ginfo" style="text-align:right"><div class="lbl">AI</div><div class="cnt" id="aPcs">9</div></div>
+      </div>
+    </div>
+
+    <!-- BOARD -->
+    <div class="board-wrap">
+      <div class="diff-badge hard" id="diffBadge">HARD</div>
+      <canvas id="gc" width="490" height="490"></canvas>
+    </div>
+
+    <div class="fly-badge" id="flyDiv"><span>✈️ FLYING MODE — Place anywhere!</span></div>
+
+    <!-- WIN PROBABILITY BAR -->
+    <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--d);margin-bottom:3px">
+      <span>You <span id="pWinPct">50</span>%</span>
+      <span>WIN CHANCES</span>
+      <span>AI <span id="aWinPct">50</span>%</span>
+    </div>
+    <div class="win-bar" id="winBar">
+      <div class="win-bar-p" id="winBarP" style="width:50%"></div>
+      <div class="win-bar-a" id="winBarA" style="width:50%"></div>
+    </div>
+
+    <div class="status-row">
+      <span>PHASE: <strong id="phaseT" style="color:var(--g)">PLACING</strong></span>
+      <span>TURN: <strong id="turnT" style="color:var(--g)">Your Turn</strong></span>
+      <span>AI: <strong id="diffT" style="color:#EF5350">HARD</strong></span>
+    </div>
+    <div id="msgBox" class="msg-box">Press ⚙️ NEW to configure and start game</div>
+
+    <!-- BET CONTROLS -->
+    <div class="bcard">
+      <div class="bcard-lbl">BET AMOUNT (Rs)</div>
+      <div class="bet-row" id="betRow">
+        <div class="bchip on" onclick="setBet(0,this)">0</div>
+        <div class="bchip" onclick="setBet(20,this)">20</div>
+        <div class="bchip" onclick="setBet(40,this)">40</div>
+        <div class="bchip" onclick="setBet(60,this)">60</div>
+        <div class="bchip" onclick="setBet(100,this)">100</div>
+        <div class="bchip" onclick="setBet(200,this)">200</div>
+        <div class="bchip" onclick="setBet(500,this)">500</div>
+        <div class="bchip" onclick="setBet(1000,this)">1000</div>
+        <div class="bchip" onclick="setBet(5000,this)">5000</div>
+      </div>
+      <input class="bet-inp" type="number" id="customBet" placeholder="Custom amount..." oninput="setCustomBet(this.value)">
+      <p style="font-size:12px;color:var(--g);margin-top:5px">Current Bet: Rs <span id="betDisp">0</span></p>
+      <div class="game-btns">
+        <div style="width:100%;position:relative">
+          <button id="connectBtn" onclick="doConnect()" style="background:linear-gradient(135deg,#1B5E20,#2E7D32);border:none;padding:14px 20px;border-radius:50px;font-weight:900;font-size:17px;color:#fff;cursor:pointer;width:100%;box-shadow:0 6px 22px rgba(46,125,50,.55);position:relative;overflow:hidden;letter-spacing:2px;transition:transform .15s;min-height:56px" ontouchstart="this.style.transform='scale(.97)'" ontouchend="this.style.transform=''">
+            🎮  C O N N E C T   S T A R T
+            <div id="connectBar" style="position:absolute;bottom:0;left:0;height:3px;background:rgba(255,255,255,.5);border-radius:0 0 50px 50px;width:0"></div>
+          </button>
+          <div id="connectOvl" style="display:none;position:absolute;inset:0;background:linear-gradient(135deg,#0a3d0a,#1a5c1a);border-radius:50px;align-items:center;justify-content:center;gap:10px">
+            <span id="connectTxt" style="color:#fff;font-size:13px;font-weight:700">People Connecting... 5s</span>
+            <div style="display:flex;gap:4px">
+              <div style="width:7px;height:7px;border-radius:50%;background:#4eff91;animation:cp .7s ease-in-out infinite"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:#4eff91;animation:cp .7s ease-in-out .2s infinite"></div>
+              <div style="width:7px;height:7px;border-radius:50%;background:#4eff91;animation:cp .7s ease-in-out .4s infinite"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:9px;color:rgba(200,168,75,.25);margin-top:9px">5% Commission • Minimax AI • Real Money</p>
+    </div>
+
+    <div class="paylogos">
+      <span class="plg">JazzCash</span><span class="plg">EasyPaisa</span><span class="plg">RozarPay</span><span class="plg">Visa/MC</span><span class="plg">Crypto</span>
+    </div>
+
+    <div class="card">
+      <h4>📜 TRANSACTION HISTORY</h4>
+      <div id="histEl" class="hscroll"><p style="color:rgba(200,168,75,.2);text-align:center;font-size:12px">No transactions yet</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ OFFERS PAGE ════ -->
+<div id="pg-offers" class="page" style="padding:10px">
+  <div class="sec-title">🎁 Offers</div>
+  <div style="background:linear-gradient(135deg,#1A1208,#2d1f00);border:1.5px solid var(--g);border-radius:18px;padding:18px;margin-bottom:11px">
+    <div style="font-size:20px;font-weight:900;color:var(--g)">Welcome Bonus!</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:3px">Get Rs 100 FREE on signup</div>
+    <button class="btn-gold" style="margin-top:10px;padding:9px" onclick="toast2('Rs 100 bonus already credited!')">Claim Now</button>
+  </div>
+  <div class="offer-card"><div style="font-size:22px">🎯</div><div style="flex:1"><div style="font-size:13px;font-weight:700">Daily Login Bonus</div><div style="font-size:11px;color:var(--d)">Login every day to earn up to Rs 50</div></div><div class="offer-badge">Daily</div></div>
+  <div class="offer-card"><div style="font-size:22px">👥</div><div style="flex:1"><div style="font-size:13px;font-weight:700">Refer &amp; Earn</div><div style="font-size:11px;color:var(--d)">Get Rs 20 per friend who deposits</div></div><div class="offer-badge">Rs 20</div></div>
+  <div class="offer-card"><div style="font-size:22px">💰</div><div style="flex:1"><div style="font-size:13px;font-weight:700">First Deposit Bonus</div><div style="font-size:11px;color:var(--d)">10% extra on first deposit ≥ Rs 500</div></div><div class="offer-badge">+10%</div></div>
+</div>
+
+<!-- ════ DEPOSIT PAGE ════ -->
+<div id="pg-deposit" class="page" style="padding:10px 10px 14px">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0 13px">
+    <div class="sec-title" style="padding:0">Deposit</div>
+    <div style="font-size:13px;color:var(--g);font-weight:700">Rs <span id="balDep">0</span></div>
+  </div>
+  <div style="font-size:12px;font-weight:700;margin-bottom:10px">Select Payment Method</div>
+  <div class="pay-grid">
+    <!-- JAZZCASH -->
+    <div class="pay-card" onclick="selPay('jazzcash',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#CC0000"/><text x="7" y="42" font-family="Arial" font-size="26" font-weight="900" fill="#fff">Jazz</text><text x="7" y="65" font-family="Arial" font-size="20" font-weight="800" fill="#FFD700">Cash</text></svg>
+      </div>
+      <div class="pay-nm">JazzCash</div><div class="pay-bonus">+0.5%</div>
+    </div>
+    <!-- EASYPAISA - REAL LOGO -->
+    <div class="pay-card" onclick="selPay('easypaisa',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#1BAC4B"/><circle cx="30" cy="40" r="23" fill="#fff"/><text x="30" y="48" font-family="Arial Black,Arial" font-size="24" font-weight="900" fill="#1BAC4B" text-anchor="middle">E</text><text x="68" y="33" font-family="Arial" font-size="15" font-weight="700" fill="#fff">Easy</text><text x="68" y="53" font-family="Arial" font-size="15" font-weight="700" fill="#FFD700">Paisa</text></svg>
+      </div>
+      <div class="pay-nm">EasyPaisa</div><div class="pay-bonus">+0.5%</div>
+    </div>
+    <!-- JAZZCASH QR -->
+    <div class="pay-card" onclick="selPay('jazzcash-qr',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#CC0000"/><rect x="8" y="8" width="20" height="20" rx="3" fill="#fff"/><rect x="11" y="11" width="14" height="14" rx="2" fill="#CC0000"/><rect x="14" y="14" width="8" height="8" fill="#fff"/><rect x="34" y="8" width="20" height="20" rx="3" fill="#fff"/><rect x="37" y="11" width="14" height="14" rx="2" fill="#CC0000"/><rect x="40" y="14" width="8" height="8" fill="#fff"/><rect x="8" y="34" width="20" height="20" rx="3" fill="#fff"/><rect x="11" y="37" width="14" height="14" rx="2" fill="#CC0000"/><rect x="14" y="40" width="8" height="8" fill="#fff"/><rect x="34" y="34" width="8" height="8" fill="#fff"/><rect x="46" y="34" width="8" height="8" fill="#fff"/><rect x="34" y="46" width="20" height="8" rx="2" fill="#fff"/><text x="65" y="42" font-family="Arial" font-size="11" font-weight="700" fill="#FFD700" text-anchor="middle">Jazz</text><text x="65" y="56" font-family="Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">QR</text></svg>
+      </div>
+      <div class="pay-nm">JazzCash QR</div><div class="pay-bonus">+0.5%</div>
+    </div>
+    <!-- EASYPAISA QR -->
+    <div class="pay-card" onclick="selPay('easypaisa-qr',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#1BAC4B"/><rect x="8" y="8" width="20" height="20" rx="3" fill="#fff"/><rect x="11" y="11" width="14" height="14" rx="2" fill="#1BAC4B"/><rect x="14" y="14" width="8" height="8" fill="#fff"/><rect x="34" y="8" width="20" height="20" rx="3" fill="#fff"/><rect x="37" y="11" width="14" height="14" rx="2" fill="#1BAC4B"/><rect x="40" y="14" width="8" height="8" fill="#fff"/><rect x="8" y="34" width="20" height="20" rx="3" fill="#fff"/><rect x="11" y="37" width="14" height="14" rx="2" fill="#1BAC4B"/><rect x="14" y="40" width="8" height="8" fill="#fff"/><rect x="34" y="34" width="8" height="8" fill="#fff"/><rect x="46" y="34" width="8" height="8" fill="#fff"/><rect x="34" y="46" width="20" height="8" rx="2" fill="#fff"/><text x="65" y="40" font-family="Arial" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">Easy</text><text x="65" y="54" font-family="Arial" font-size="10" font-weight="700" fill="#FFD700" text-anchor="middle">QR</text></svg>
+      </div>
+      <div class="pay-nm">EasyPaisa QR</div><div class="pay-bonus">+0.5%</div>
+    </div>
+    <!-- CREDIT CARD -->
+    <div class="pay-card" onclick="selPay('card',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#1A237E"/><rect y="22" width="120" height="22" fill="rgba(255,255,255,.22)"/><text x="8" y="66" font-family="Arial" font-size="20" font-weight="900" fill="#fff">VISA</text><circle cx="90" cy="56" r="14" fill="#EB001B" opacity=".9"/><circle cx="108" cy="56" r="14" fill="#F79E1B" opacity=".85"/></svg>
+      </div>
+      <div class="pay-nm">Credit Card</div><div class="pay-bonus">+0.5%</div>
+    </div>
+    <!-- CRYPTO -->
+    <div class="pay-card" onclick="selPay('crypto',this)">
+      <div class="pay-logo-box">
+        <svg width="48" height="36" viewBox="0 0 120 80"><rect width="120" height="80" rx="8" fill="#F7931A"/><text x="60" y="56" font-family="Arial" font-size="44" font-weight="900" fill="#fff" text-anchor="middle">₿</text></svg>
+      </div>
+      <div class="pay-nm">Crypto</div><div class="pay-bonus">+0.5%</div>
+    </div>
+  </div>
+
+  <div id="payInfoBox" style="background:rgba(255,255,255,.03);border:1px solid rgba(200,168,75,.1);border-radius:11px;padding:9px 12px;margin-bottom:11px;font-size:11px;color:var(--d);line-height:1.8;display:none"></div>
+
+  <div style="font-size:12px;font-weight:700;margin-bottom:9px">Deposit Amount</div>
+  <div class="dep-amts">
+    <div class="damt" onclick="setDA(200,this)">200</div><div class="damt" onclick="setDA(500,this)">500</div>
+    <div class="damt" onclick="setDA(1000,this)">1,000</div><div class="damt" onclick="setDA(3000,this)">3,000</div>
+    <div class="damt" onclick="setDA(5000,this)">5,000</div><div class="damt" onclick="setDA(10000,this)">10,000</div>
+    <div class="damt" onclick="setDA(30000,this)">30,000</div><div class="damt" onclick="setDA(50000,this)">50,000</div>
+  </div>
+  <div style="background:rgba(255,255,255,.04);border:1.5px solid rgba(200,168,75,.25);border-radius:12px;padding:12px 14px;margin-bottom:11px;display:flex;align-items:center;gap:8px">
+    <span style="color:var(--g);font-weight:700;font-size:14px">Rs</span>
+    <input type="number" id="depAmt" placeholder="Min 100 ~ Max 100,000" style="background:transparent;border:none;outline:none;color:#fff;font-size:13px;flex:1;font-family:inherit">
+  </div>
+  <div class="dep-promo">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+      <div style="font-size:12px;font-weight:700">🎁 Deposit Promotion</div>
+      <div style="background:#c62828;color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px">⚡ LT 23:59</div>
+    </div>
+    <div style="font-size:9px;color:var(--d);text-align:center;margin-bottom:7px">— Auto-joined in following activities —</div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:10px"><span>🎁 Rewards 30–200</span><span style="color:var(--d)">First Deposit ≥ 200</span></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:10px"><span>🎁 Rewards 7–777</span><span style="color:var(--d)">Single Deposit ≥ 500</span></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:10px"><span>🎁 Rewards 100–1,000</span><span style="color:var(--d)">First Deposit ≥ 1,000</span></div>
+  </div>
+  <p style="font-size:10px;color:var(--d);margin-bottom:10px">Reminder: If payment fails, please choose another channel.</p>
+  <button class="btn-grn" onclick="doDeposit()" style="font-size:14px;padding:15px">Deposit Now</button>
+  <button class="btn-out" onclick="openWit()" style="margin-top:9px">💸 Withdraw Funds</button>
+</div>
+
+<!-- ════ SUPPORT PAGE ════ -->
+<div id="pg-support" class="page" style="padding:10px">
+  <!-- 24/7 Customer Card -->
+  <div style="background:linear-gradient(135deg,#1a3a1a,#0d1f0d);border:1px solid rgba(200,168,75,.2);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:13px">
+    <div style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#1B5E20,#2E7D32);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;border:2px solid #C8A84B">👩‍💼</div>
+    <div style="flex:1">
+      <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:3px">24/7 Customer Service</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.5);margin-bottom:8px">Chat with professional customer service online to solve your problems.</div>
+      <button onclick="document.getElementById('suppNameSection').scrollIntoView({behavior:'smooth'});sndClick()" style="background:rgba(200,168,75,.1);border:1.5px solid #C8A84B;border-radius:50px;padding:5px 14px;color:#C8A84B;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+        <span style="width:6px;height:6px;border-radius:50%;background:#4eff91;display:inline-block"></span>
+        Online Service
+      </button>
+    </div>
+  </div>
+
+  <!-- FAQ Section -->
+  <div style="background:linear-gradient(145deg,#1a2a10,#0d1a07);border:1px solid rgba(200,168,75,.15);border-radius:16px;overflow:hidden;margin-bottom:12px">
+    <div style="padding:12px 14px;font-size:13px;font-weight:700;color:#C8A84B;border-bottom:1px solid rgba(200,168,75,.1)">FAQ</div>
+    <div onclick="openFAQ('language')" style="display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer">
+      <div style="width:34px;height:34px;background:rgba(100,100,255,.15);border-radius:9px;display:flex;align-items:center;justify-content:center">🌐</div>
+      <div style="flex:1;font-size:12px;font-weight:600">Change language</div>
+      <div style="color:rgba(255,255,255,.3);font-size:18px">›</div>
+    </div>
+    <div onclick="openFAQ('other')" style="display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer">
+      <div style="width:34px;height:34px;background:rgba(200,168,75,.12);border-radius:9px;display:flex;align-items:center;justify-content:center">❓</div>
+      <div style="flex:1;font-size:12px;font-weight:600">Other Questions</div>
+      <div style="color:rgba(255,255,255,.3);font-size:18px">›</div>
+    </div>
+    <div onclick="openFAQ('cashout')" style="display:flex;align-items:center;gap:11px;padding:13px 14px;border-bottom:1px solid rgba(255,255,255,.05);cursor:pointer">
+      <div style="width:34px;height:34px;background:rgba(46,125,50,.2);border-radius:9px;display:flex;align-items:center;justify-content:center">💚</div>
+      <div style="flex:1;font-size:12px;font-weight:600">Cashout Questions</div>
+      <div style="color:rgba(255,255,255,.3);font-size:18px">›</div>
+    </div>
+    <div onclick="openFAQ('reload')" style="display:flex;align-items:center;gap:11px;padding:13px 14px;cursor:pointer">
+      <div style="width:34px;height:34px;background:rgba(255,165,0,.15);border-radius:9px;display:flex;align-items:center;justify-content:center">💳</div>
+      <div style="flex:1;font-size:12px;font-weight:600">Reload Questions</div>
+      <div style="color:rgba(255,255,255,.3);font-size:18px">›</div>
+    </div>
+  </div>
+
+  <!-- Name Input → Start Chatting (777AD style) -->
+  <div id="suppNameSection" style="background:linear-gradient(145deg,#1a2a10,#0d1a07);border:1.5px solid rgba(200,168,75,.25);border-radius:18px;padding:18px;margin-bottom:12px">
+    <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:3px">Start Live Chat</div>
+    <div style="font-size:11px;color:rgba(255,255,255,.45);margin-bottom:14px">* indicates required fields.</div>
+    <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:7px">Name <span style="color:#ef5350">*</span></div>
+    <input id="suppNameInp" type="text" placeholder="Your name" maxlength="30" style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:13px 14px;width:100%;color:#333;font-size:14px;outline:none;margin-bottom:13px;font-family:Arial;display:block">
+    <button onclick="startSuppChat()" style="background:#1B5E20;border:none;padding:14px;border-radius:8px;font-weight:800;color:#fff;cursor:pointer;width:100%;font-size:15px;letter-spacing:.3px">Start Chatting</button>
+  </div>
+
+  <!-- Chat Section -->
+  <div id="suppChatSection" style="display:none;margin-bottom:12px">
+    <div style="background:#f0f0f0;border-radius:14px;overflow:hidden">
+      <div style="background:linear-gradient(135deg,#1B5E20,#2E7D32);padding:12px 14px;display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0">👩‍💼</div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:#fff">Mahnoor <span style="width:6px;height:6px;border-radius:50%;background:#4eff91;display:inline-block;margin-left:3px"></span></div>
+          <div style="font-size:10px;color:rgba(255,255,255,.6)">Nine Morris Agent</div>
+        </div>
+      </div>
+      <div id="suppMsgs" style="background:#f5f5f5;padding:12px;max-height:240px;overflow-y:auto;scrollbar-width:thin"></div>
+      <div style="font-size:10px;color:#888;text-align:center;padding:3px;background:#eee">Replies: <span id="suppCntEl">8</span>/8 remaining</div>
+      <div style="background:#fff;padding:10px;display:flex;gap:8px;align-items:center">
+        <input id="suppImgFile" type="file" accept="image/*" style="display:none" onchange="sendSuppImg(this)">
+        <button onclick="document.getElementById('suppImgFile').click()" style="background:#f0f0f0;border:none;width:38px;height:38px;border-radius:50%;color:#555;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0" title="Send Image">📎</button>
+        <input id="suppMsgInp" type="text" placeholder="Type a message here" style="flex:1;background:transparent;border:1px solid #ddd;border-radius:25px;padding:10px 14px;color:#333;font-size:13px;outline:none;font-family:Arial" onkeydown="if(event.key==='Enter')sendSuppChat()">
+        <button onclick="sendSuppChat()" style="background:#1B5E20;border:none;width:40px;height:40px;border-radius:50%;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp & Telegram -->
+  <a href="https://wa.me/923297877948" target="_blank" style="display:flex;align-items:center;gap:9px;padding:13px 16px;background:#25D366;border-radius:13px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;margin-bottom:8px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    WhatsApp Support
+  </a>
+  <a href="https://t.me/NineMorrisSupport" target="_blank" style="display:flex;align-items:center;gap:9px;padding:13px 16px;background:#0088CC;border-radius:13px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;margin-bottom:8px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    Telegram Support
+  </a>
+</div>
+
+<div id="pg-profile" <div id="pg-profile" class="page" style="padding:10px">
+  <div style="text-align:center;padding:20px 14px 14px">
+    <div class="prof-av" id="profAv">A</div>
+    <div style="font-size:20px;font-weight:900" id="profNm">Player</div>
+    <div style="font-size:11px;color:var(--d);margin-top:3px" id="profEm"></div>
+    <div style="font-size:10px;color:#66BB6A;margin-top:5px">✓ Data saved locally on device</div>
+  </div>
+  <div class="prof-stats">
+    <div class="pstat"><div class="pv">Rs <span id="profBal">0</span></div><div class="pk">BALANCE</div></div>
+    <div class="pstat"><div class="pv"><span id="profGm">0</span></div><div class="pk">GAMES</div></div>
+    <div class="pstat"><div class="pv">Rs <span id="profWin">0</span></div><div class="pk">WINNINGS</div></div>
+  </div>
+  <div class="pmenu-row" onclick="goPage('deposit')"><div class="pmenu-ic" style="background:rgba(46,125,50,.2)">💰</div><div class="pmenu-inf"><h4>Deposit / Withdraw</h4><p>Add or remove funds</p></div><div style="color:var(--d)">›</div></div>
+  <div class="pmenu-row" onclick="togRef()"><div class="pmenu-ic" style="background:rgba(200,168,75,.1)">👥</div><div class="pmenu-inf"><h4>Refer &amp; Earn</h4><p>Earn Rs 20 per friend</p></div><div style="color:var(--d)">›</div></div>
+  <div class="pmenu-row" onclick="goPage('vip')"><div class="pmenu-ic" style="background:rgba(106,27,154,.2)">👑</div><div class="pmenu-inf"><h4>VIP Membership</h4><p>Unlock premium benefits</p></div><div style="color:var(--d)">›</div></div>
+  <div class="pmenu-row" onclick="doLogout()"><div class="pmenu-ic" style="background:rgba(198,40,40,.15)">🚪</div><div class="pmenu-inf"><h4>Logout</h4><p>Sign out of account</p></div><div style="color:var(--d)">›</div></div>
+  <div id="refSec" style="display:none">
+    <div class="card" style="margin-top:7px">
+      <h4>👥 Referral Code</h4>
+      <div class="rcode-box"><p style="font-size:9px;color:var(--d);margin-bottom:3px">YOUR CODE</p><p id="refCode" style="font-size:22px;font-weight:800;color:var(--g)">NINE789</p></div>
+      <div class="rsrow">
+        <button class="rsb rswa" onclick="doShareRef()">📱 WhatsApp</button>
+        <button class="rsb rsig" onclick="doShareIG()">📸 Instagram</button>
+        <button class="rsb rscopy" onclick="copyRef()">📋 Copy</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SPIN PAGE ════ -->
+<div id="pg-spin" class="page" style="padding:10px">
+  <div class="sec-title">🎡 Lucky Spin Wheel</div>
+  <div class="spin-card">
+    <div style="font-size:18px;font-weight:900;color:#66BB6A;margin-bottom:4px">🎪 Lucky Spin!</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px">Spin for a chance to win!</div>
+    <div class="sww">
+      <div class="sw-ptr"><svg width="28" height="36" viewBox="0 0 28 36"><defs><linearGradient id="ptrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF176"/><stop offset="100%" stop-color="#FF8C00"/></linearGradient></defs><polygon points="14,0 28,20 20,20 20,36 8,36 8,20 0,20" fill="url(#ptrG)" stroke="#8B6914" stroke-width="1.5"/></svg></div>
+      <canvas id="spinCv" width="270" height="270" style="border-radius:50%;display:block;margin:0 auto"></canvas>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:8px">🎯 Prizes: Rs 100, 200, 400, 1000, 2000 — or 0!</div>
+    <div class="spin-res" id="spinRes"></div>
+    <div style="background:rgba(200,168,75,.06);border:1px solid rgba(200,168,75,.15);border-radius:10px;padding:7px;text-align:center;font-size:12px;color:var(--g);margin-bottom:12px">⏰ <span id="spinCD">Ready to spin!</span></div>
+    <button class="btn-gold" id="spinBtn" onclick="doSpin()" style="font-size:15px;padding:14px">🎡 SPIN NOW!</button>
+    <p style="text-align:center;font-size:10px;color:var(--d);margin-top:8px">One free spin every 12 hours</p>
+  </div>
+</div>
+
+<!-- ════ VIP PAGE ════ -->
+<div id="pg-vip" class="page" style="padding:10px">
+  <div class="sec-title">👑 VIP Membership</div>
+  <div style="background:linear-gradient(135deg,#1a2410,#0c1507);border:1.5px solid var(--g);border-radius:20px;padding:18px;margin-bottom:11px;text-align:center">
+    <div style="font-size:36px">👑</div>
+    <div style="font-size:18px;font-weight:900;color:var(--g)">Become VIP Today</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.45);margin-top:4px">Premium benefits &amp; exclusive rewards</div>
+  </div>
+  <div class="vip-card"><div style="font-size:30px">🥉</div><div style="flex:1"><div style="font-size:14px;font-weight:800;color:var(--g)">Bronze VIP</div><div style="font-size:11px;color:var(--d);margin-top:3px">5% cashback • Priority withdrawal</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:800;color:var(--g)">Rs 500</div><div style="font-size:9px;color:var(--d)">/month</div></div></div>
+  <div class="vip-card" style="border-color:rgba(192,192,192,.4)"><div style="font-size:30px">🥈</div><div style="flex:1"><div style="font-size:14px;font-weight:800;color:#C0C0C0">Silver VIP</div><div style="font-size:11px;color:var(--d);margin-top:3px">10% cashback • Dedicated support</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:800;color:#C0C0C0">Rs 1500</div><div style="font-size:9px;color:var(--d)">/month</div></div></div>
+  <div class="vip-card" style="border-color:rgba(255,215,0,.4)"><div style="font-size:30px">🥇</div><div style="flex:1"><div style="font-size:14px;font-weight:800;color:#FFD700">Gold VIP</div><div style="font-size:11px;color:var(--d);margin-top:3px">20% cashback • Zero commission</div></div><div style="text-align:right"><div style="font-size:16px;font-weight:800;color:#FFD700">Rs 5000</div><div style="font-size:9px;color:var(--d)">/month</div></div></div>
+  <button class="btn-gold" onclick="window.open('https://wa.me/923297877948?text=VIP Nine Men Morris','_blank')">Get VIP via WhatsApp</button>
+</div>
+
+</div><!-- end app-wrap -->
+
+<!-- BOTTOM NAV -->
+<div class="bnav">
+  <div class="bni on" id="bn-home" onclick="goPage('home')"><div class="ico">🏠</div><div class="lbl">Home</div></div>
+  <div class="bni" id="bn-offers" onclick="goPage('offers')"><div class="ico">🎁</div><div class="lbl">Offers</div></div>
+  <div class="bni" id="bn-deposit" onclick="goPage('deposit')"><div class="ico">💰</div><div class="lbl">Deposit</div></div>
+  <div class="bni wa-nav" id="bn-support" onclick="goPage('support')"><div class="ico">🎧</div><div class="lbl">Support</div></div>
+  <div class="bni" id="bn-profile" onclick="goPage('profile')"><div class="ico">👤</div><div class="lbl">Profile</div></div>
+</div>
+
+<!-- MODALS -->
+<div id="witModal" class="modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('witModal')">✕</button>
+    <h3>💸 Withdraw Funds</h3>
+    <div class="pnote">Processed within 24 hours via WhatsApp verification.</div>
+    <div class="inp-lbl">METHOD</div>
+    <select class="inp" id="wMeth"><option value="jazzcash">JazzCash</option><option value="easypaisa">EasyPaisa</option><option value="bank">Bank Transfer</option><option value="crypto">Crypto</option></select>
+    <div class="inp-lbl">ACCOUNT NUMBER</div><input class="inp" type="text" id="wAcc" placeholder="0300-XXXXXXX">
+    <div class="inp-lbl">AMOUNT</div><input class="inp" type="number" id="wAmt" placeholder="Enter amount">
+    <button class="btn-gold" onclick="doWithdraw()" style="margin-bottom:8px">Send Withdraw Request</button>
+    <button class="btn-out" onclick="closeModal('witModal')">Cancel</button>
+  </div>
+</div>
+
+<div id="resModal" class="modal">
+  <div class="modal-box" style="text-align:center">
+    <button class="modal-close" onclick="closeModal('resModal')">✕</button>
+    <div id="resIcon" class="res-icon"></div>
+    <div id="resTitle" class="res-title"></div>
+    <div id="resMsg" class="res-msg"></div>
+    <div id="resAmt" class="res-amt"></div>
+    <button class="btn-gold" onclick="closeModal('resModal');openSetup()">🎮 PLAY AGAIN</button>
+    <button class="btn-out" style="margin-top:8px" onclick="closeModal('resModal')">Close</button>
+  </div>
+</div>
+
+</div><!-- end mainApp -->
+
+<!-- WA FLOAT -->
+<a class="wa-float" href="https://wa.me/923297877948?text=Nine%20Men%20Morris%20Support" target="_blank">
+  <svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<!-- SPIN MODAL (login ke baad dikhta hai) -->
+<div id="spinModal">
+  <div class="spin-modal-inner">
+    <button class="spin-modal-close" onclick="closeSpinModal()">✕</button>
+    <div class="spin-modal-title">🎡 Lucky Spin!</div>
+    <div class="spin-modal-sub">Welcome bonus! Spin the wheel for a chance to win!</div>
+    <div class="spin-modal-wrap">
+      <div class="spin-modal-ptr">
+        <svg width="28" height="36" viewBox="0 0 28 36"><defs><linearGradient id="smPtrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFF176"/><stop offset="100%" stop-color="#FF8C00"/></linearGradient></defs><polygon points="14,0 28,20 20,20 20,36 8,36 8,20 0,20" fill="url(#smPtrG)" stroke="#8B6914" stroke-width="1.5"/></svg>
+      </div>
+      <canvas id="spinModalCv" width="260" height="260" style="border-radius:50%;display:block;margin:0 auto"></canvas>
+    </div>
+    <div class="spin-modal-res" id="spinModalRes">Prizes: Rs 100, 200, 400, 1000, 2000 — or 0!</div>
+    <button class="btn-gold" id="spinModalBtn" onclick="doSpinModal()" style="font-size:15px;padding:14px;width:100%">🎰 SPIN NOW!</button>
+    <p style="text-align:center;font-size:10px;color:rgba(255,255,255,.4);margin-top:8px">One spin every 12 hours</p>
+  </div>
+</div>
+
+
+
+
+
+<script>
+
+
+
+
+
+// ════════════════════════════════════════════
+// AUDIO SYSTEM - Instant sounds, no delay
+// ════════════════════════════════════════════
+var _AC=null;
+function getAC(){
+  if(!_AC)try{_AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  return _AC;
+}
+function _snd(freq,dur,type,vol,sweep){
+  var c=getAC();if(!c)return;
+  try{
+    if(c.state==='suspended')c.resume();
+    var o=c.createOscillator(),g=c.createGain();
+    o.connect(g);g.connect(c.destination);
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(freq,c.currentTime);
+    if(sweep)o.frequency.exponentialRampToValueAtTime(sweep,c.currentTime+(dur||0.1));
+    g.gain.setValueAtTime(vol||0.35,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+(dur||0.1));
+    o.start(c.currentTime);o.stop(c.currentTime+(dur||0.1)+0.01);
+  }catch(e){}
+}
+// Click - sharp, instant
+function sndClick(){_snd(880,0.06,'sine',0.25);}
+// Place piece
+function sndPlace(){_snd(520,0.14,'triangle',0.32);}
+// Move piece  
+function sndMove(){_snd(440,0.18,'triangle',0.3,380);}
+// Remove piece - dramatic
+function sndRemove(){_snd(220,0.2,'sawtooth',0.38);setTimeout(function(){_snd(160,0.18,'sawtooth',0.28)},70);}
+// Mill formed - triumphant 3 notes
+function sndMill(){
+  [523,659,784].forEach(function(f,i){
+    setTimeout(function(){_snd(f,0.22,'sine',0.38)},i*110);
+  });
+}
+// Win - fanfare
+function sndWin(){
+  [523,659,784,1047].forEach(function(f,i){
+    setTimeout(function(){_snd(f,0.28,'sine',0.42)},i*95);
+  });
+  setTimeout(function(){_snd(1047,0.5,'sine',0.4)},400);
+}
+// Lose - sad tone
+function sndLose(){
+  [330,294,262].forEach(function(f,i){
+    setTimeout(function(){_snd(f,0.28,'sawtooth',0.32)},i*130);
+  });
+}
+// Spin wheel
+function sndSpin(){_snd(660,0.08,'sine',0.2,880);}
+// Timer tick
+function sndTick(){_snd(1200,0.04,'square',0.12);}
+// Timer urgent
+function sndTickUrgent(){_snd(1400,0.05,'square',0.22);}
+
+// ════════════════════════════════════════════
+// GLOBAL BUTTON CLICK SOUND
+// ════════════════════════════════════════════
+document.addEventListener('click',function(e){
+  var t=e.target;
+  for(var i=0;i<6;i++){
+    if(!t||t===document.body)break;
+    var tag=t.tagName;
+    var cl=t.className||'';
+    if(tag==='BUTTON'||tag==='A'||
+       cl.indexOf('chip')>=0||cl.indexOf('bni')>=0||
+       cl.indexOf('t5i')>=0||cl.indexOf('sopt')>=0||
+       cl.indexOf('da ')>=0||cl.indexOf('pcard')>=0||
+       cl.indexOf('pmenu')>=0||cl.indexOf('auth-tab')>=0||
+       cl.indexOf('bet-chip')>=0||cl.indexOf('diff-btn')>=0||
+       cl.indexOf('mclose')>=0||cl.indexOf('rsb')>=0){
+      sndClick();break;
+    }
+    t=t.parentElement;
+  }
+},true);
+
+
+'use strict';
+// ════════════════════════════════════════════
+// LOCAL DATABASE
+// ════════════════════════════════════════════
+var DB='nmm_db',SESS='nmm_sess',UD_PFX='nmm_ud_';
+function getUsers(){try{return JSON.parse(localStorage.getItem(DB)||'{}')}catch(e){return{}}}
+function saveUsers(u){localStorage.setItem(DB,JSON.stringify(u))}
+function getUD(em){try{var d=JSON.parse(localStorage.getItem(UD_PFX+em)||'null');return d||defUD()}catch(e){return defUD()}}
+function defUD(){return{bal:0,wins:0,games:0,hist:[],lastSpin:0}}
+function saveUD(){if(CU)localStorage.setItem(UD_PFX+CU.email,JSON.stringify(UD))}
+function getSess(){try{return JSON.parse(localStorage.getItem(SESS)||'null')}catch(e){return null}}
+function setSess(e,n){localStorage.setItem(SESS,JSON.stringify({email:e,name:n}))}
+function clrSess(){localStorage.removeItem(SESS)}
+function nt(){return new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'})}
+
+// ════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════
+var CU=null,UD=null;
+function vEm(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e.trim())}
+function vPw(p){return p&&p.length>=8}
+function swTab(t){
+  var isL=t==='login';
+  document.getElementById('tabL').classList.toggle('on',isL);
+  document.getElementById('tabS').classList.toggle('on',!isL);
+  document.getElementById('loginForm').style.display=isL?'block':'none';
+  document.getElementById('signupForm').style.display=isL?'none':'block';
+  clrAE();
+}
+function clrAE(){document.getElementById('authErr').style.display='none';document.getElementById('authSuc').style.display='none';}
+function showAE(m){var el=document.getElementById('authErr');el.textContent=m;el.style.display='block';document.getElementById('authSuc').style.display='none';}
+function showAS(m){var el=document.getElementById('authSuc');el.textContent=m;el.style.display='block';document.getElementById('authErr').style.display='none';}
+function mErr(id){var el=document.getElementById(id);if(el){el.classList.add('err');setTimeout(function(){el.classList.remove('err')},600);}}
+function checkPStr(v){
+  var fi=document.getElementById('psFill'),tx=document.getElementById('psTxt');
+  if(!v){fi.style.width='0';fi.style.background='#222';tx.textContent='(min 8 characters)';tx.style.color='var(--d)';return;}
+  var s=0;
+  if(v.length>=8)s++;if(v.length>=12)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^a-zA-Z0-9]/.test(v))s++;
+  var c=['#ef5350','#ff8c00','#FFA726','#66BB6A','#2E7D32'],lb=['Too short','Weak','Fair','Strong','Very Strong'],w=['20%','40%','60%','80%','100%'];
+  var i=Math.max(0,s-1);fi.style.width=w[i];fi.style.background=c[i];tx.textContent=lb[i];tx.style.color=c[i];
+}
+function doSignup(){
+  var nm=document.getElementById('sNm').value.trim();
+  var em=document.getElementById('sEm').value.trim().toLowerCase();
+  var pw=document.getElementById('sPw').value;
+  clrAE();
+  if(!nm){showAE('⚠️ Please enter your full name.');mErr('sNm');return;}
+  if(!vEm(em)){showAE('⚠️ Enter a valid email address (must have @ and .)');mErr('sEm');return;}
+  if(!vPw(pw)){showAE('⚠️ Password must be at least 8 characters.');mErr('sPw');return;}
+  var us=getUsers();
+  if(us[em]){showAE('⚠️ Email already registered. Please login.');mErr('sEm');return;}
+  us[em]={name:nm,email:em,pass:btoa(unescape(encodeURIComponent(pw))),at:Date.now()};
+  saveUsers(us);
+  showAS('✅ Account created! Welcome '+nm+'!');
+  var btn=document.getElementById('signupBtn');
+  btn.disabled=true;btn.textContent='Creating...';
+  setTimeout(function(){btn.disabled=false;btn.textContent='Create Account — Free';loginUser(em,nm,true);},900);
+}
+function doLogin(){
+  var em=document.getElementById('lEm').value.trim().toLowerCase();
+  var pw=document.getElementById('lPw').value;
+  clrAE();
+  if(!vEm(em)){showAE('⚠️ Enter a valid email address.');mErr('lEm');return;}
+  if(!pw){showAE('⚠️ Please enter your password.');mErr('lPw');return;}
+  var us=getUsers(),u=us[em];
+  if(!u){showAE('⚠️ No account found. Please sign up first.');mErr('lEm');return;}
+  var stored='';
+  try{stored=decodeURIComponent(escape(atob(u.pass)));}catch(e){stored=u.pass;}
+  if(stored!==pw){showAE('⚠️ Incorrect password. Please try again.');mErr('lPw');return;}
+  showAS('✅ Welcome back '+u.name+'!');
+  var btn=document.getElementById('loginBtn');
+  btn.disabled=true;btn.textContent='Logging in...';
+  setTimeout(function(){btn.disabled=false;btn.textContent='Login to Game';loginUser(em,u.name,false);},600);
+}
+function loginUser(em,nm,isNew){
+  CU={email:em,name:nm};
+  UD=getUD(em);
+  if(isNew){UD=defUD();saveUD();}
+  setSess(em,nm);
+  showApp();
+}
+function checkAutoLogin(){
+  var s=getSess();
+  if(s&&s.email){var us=getUsers();if(us[s.email]){CU={email:s.email,name:s.name||us[s.email].name};UD=getUD(s.email);showApp();return;}}
+  document.getElementById('authScreen').style.display='flex';
+}
+function doLogout(){
+  if(!confirm('Logout of your account?'))return;
+  saveUD();clrSess();CU=null;UD=null;
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('authScreen').style.display='flex';
+  document.body.style.paddingBottom='0';
+  swTab('login');
+  ['lEm','lPw','sNm','sEm','sPw'].forEach(function(id){var el=document.getElementById(id);if(el)el.value='';});
+  resetGame();toast2('Logged out successfully.');
+}
+function showApp(){
+  document.getElementById('authScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.body.style.paddingBottom='68px';
+  var n=CU.name||'Player',i=n[0].toUpperCase();
+  document.getElementById('heroNm').textContent=n;
+  document.getElementById('heroEm').textContent=CU.email;
+  document.getElementById('heroAv').textContent=i;
+  document.getElementById('topAv').textContent=i;
+  document.getElementById('profAv').textContent=i;
+  document.getElementById('profNm').textContent=n;
+  document.getElementById('profEm').textContent=CU.email;
+  document.getElementById('refCode').textContent='NMM'+CU.email.replace(/[^a-z0-9]/gi,'').substring(0,5).toUpperCase();
+  updBal();renderHist();drawWheel(0);setTimeout(updSpinCd,100);
+  setTimeout(function(){if(UD&&(!UD.lastSpin||(Date.now()-UD.lastSpin)>=12*3600000)){showSpinModal();}},800);
+}
+
+// ════════════════════════════════════════════
+// GAME CONFIG
+// ════════════════════════════════════════════
+var gameDiff='hard',gameTimer='20',bet=0;
+var active=false,aiThink=false,tInt=null,tSec=30;
+var B=new Array(24).fill(null),turn='p',phase='placing';
+var pPlaced=0,aPlaced=0,selIdx=null;
+var waitRem=false,remFor=null,rCH=null,rTH=null;
+var killAnimIdx=-1,placeAnimIdx=-1,animating=false;
+var mf=0,wAngle=0,wSpin=false,chatLeft=6,cri=0;
+var selPayM=null;
+
+// Setup sheet
+function openSetup(){
+  // Skip setup page - always Hard + 20s as requested
+  gameDiff='hard';gameTimer='20';
+  document.getElementById('so-hard').classList.add('on');
+  document.getElementById('so-easy').classList.remove('on');
+  document.getElementById('so-med').classList.remove('on');
+  // Directly start game, no popup
+  doStartGame();
+}
+function closeSetup(){document.getElementById('setupOverlay').classList.remove('on');}
+function selTimer(v,el){
+  gameTimer=v;
+  document.querySelectorAll('#setupOverlay .sopt[id^="so-no"],#setupOverlay .sopt[id^="so-3"],#setupOverlay .sopt[id^="so-1"]').forEach(function(e){e.classList.remove('on');});
+  // simpler approach:
+  ['so-nolimit','so-30s','so-15s'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('on');});
+  if(el)el.classList.add('on');
+}
+function selDiff(v,el){
+  gameDiff=v;
+  ['so-easy','so-med','so-hard'].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.remove('on');});
+  if(el)el.classList.add('on');
+  // update badge
+  var bd=document.getElementById('diffBadge');
+  bd.className='diff-badge '+v;
+  bd.textContent=v.toUpperCase();
+  var dt=document.getElementById('diffT');
+  dt.textContent=v.toUpperCase();
+  dt.style.color=v==='easy'?'#66BB6A':v==='medium'?'#FFA726':'#EF5350';
+}
+function doStartGame(){
+  closeSetup();
+  if(!UD){toast2('Please login first!');return;}
+  if(bet>0&&(UD.bal||0)<bet){toast2('Insufficient balance! Please deposit first.');return;}
+  // Always Hard + 20s
+  gameDiff='hard';gameTimer='20';
+  B=new Array(24).fill(null);turn='p';phase='placing';pPlaced=0;aPlaced=0;
+  selIdx=null;waitRem=false;remFor=null;aiThink=false;active=true;animating=false;
+  killAnimIdx=-1;placeAnimIdx=-1;
+  window._movingPiece=null;
+  // Update difficulty badge
+  var badge=document.getElementById('diffBadge');if(badge)badge.textContent='HARD';
+  document.getElementById('flyDiv').style.display='none';
+  updBoardUI();updTurnUI();document.getElementById('phaseT').textContent='PLACING';
+  setMsg('Game started! Place your white pieces on the board.');
+  toast2('🎮 Game started! Good luck!');
+  tSec=20;startTmr();
+  updWinBar(50,50);
+}
+function resetGame(){
+  active=false;aiThink=false;stopTmr();
+  B=new Array(24).fill(null);turn='p';phase='placing';pPlaced=0;aPlaced=0;
+  selIdx=null;waitRem=false;remFor=null;killAnimIdx=-1;placeAnimIdx=-1;
+  document.getElementById('flyDiv').style.display='none';
+  updBoardUI();updTurnUI();
+  document.getElementById('phaseT').textContent='PLACING';
+  setMsg('Press ⚙️ NEW to configure and start game');
+  updWinBar(50,50);
+}
+
+// ════════════════════════════════════════════
+// NMM BOARD DATA
+// ════════════════════════════════════════════
+// 24 positions - classic NMM layout
+var PT=[
+  {x:50,y:50},{x:245,y:50},{x:440,y:50},       // 0-2  outer top
+  {x:110,y:110},{x:245,y:110},{x:380,y:110},    // 3-5  middle top
+  {x:170,y:170},{x:245,y:170},{x:320,y:170},    // 6-8  inner top
+  {x:50,y:245},{x:110,y:245},{x:170,y:245},     // 9-11 outer/mid/inner left
+  {x:320,y:245},{x:380,y:245},{x:440,y:245},    // 12-14 inner/mid/outer right
+  {x:170,y:320},{x:245,y:320},{x:320,y:320},    // 15-17 inner bottom
+  {x:110,y:380},{x:245,y:380},{x:380,y:380},    // 18-20 middle bottom
+  {x:50,y:440},{x:245,y:440},{x:440,y:440}      // 21-23 outer bottom
+];
+var ADJ={
+  0:[1,9],1:[0,2,4],2:[1,14],
+  3:[4,10],4:[1,3,5,7],5:[4,13],
+  6:[7,11],7:[4,6,8],8:[7,12],
+  9:[0,10,21],10:[3,9,11,18],11:[6,10,15],
+  12:[8,13,17],13:[5,12,14,20],14:[2,13,23],
+  15:[11,16,18],16:[15,17,19],17:[12,16,22],
+  18:[10,15,19],19:[16,18,20],20:[13,19,23],
+  21:[9,22],22:[19,21,23],23:[14,20,22]
+};
+var MILLS=[
+  [0,1,2],[3,4,5],[6,7,8],[9,10,11],[12,13,14],[15,16,17],[18,19,20],[21,22,23],
+  [0,9,21],[3,10,18],[6,11,15],[1,4,7],[16,19,22],[8,12,17],[5,13,20],[2,14,23]
+];
+
+// ════════════════════════════════════════════
+// CANVAS
+// ════════════════════════════════════════════
+var cv=document.getElementById('gc');
+var ctx=cv.getContext('2d');
+var dpr=window.devicePixelRatio||1;
+cv.width=490*dpr;cv.height=490*dpr;ctx.scale(dpr,dpr);
+
+// Critical: block ALL scroll on canvas
+cv.addEventListener('touchstart',function(e){e.preventDefault();if(!active||aiThink||waitRem||animating)return;var t=e.touches[0];handleClick(t.clientX,t.clientY);},{passive:false});
+cv.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+cv.addEventListener('touchend',function(e){e.preventDefault();},{passive:false});
+cv.addEventListener('click',function(e){if(!active||aiThink||waitRem||animating)return;handleClick(e.clientX,e.clientY);});
+
+// ════════════════════════════════════════════
+// DRAW BOARD - Premium wood style
+// ════════════════════════════════════════════
+var pieceAlpha={}; // for place/kill animations
+
+function drawBoard(){
+  var W=490,t=Date.now()/1000;
+  ctx.clearRect(0,0,W,W);
+
+  // Rich wood background with grain
+  var wg=ctx.createLinearGradient(0,0,W,W);
+  wg.addColorStop(0,'#C8944A');wg.addColorStop(.3,'#B07D3A');wg.addColorStop(.6,'#A06C2C');wg.addColorStop(1,'#7A5020');
+  ctx.fillStyle=wg;ctx.fillRect(0,0,W,W);
+
+  // Wood grain lines
+  ctx.save();
+  for(var g=0;g<W;g+=12){
+    ctx.beginPath();ctx.moveTo(g+(Math.sin(g/30)*4),0);ctx.lineTo(g+(Math.sin(g/30+2)*4)+6,W);
+    ctx.strokeStyle='rgba(60,30,0,'+(0.04+0.03*Math.sin(g*0.08)).toFixed(2)+')';ctx.lineWidth=1;ctx.stroke();
+  }
+  ctx.restore();
+
+  // Corner radial lights
+  var corners=[[0,0,'rgba(255,200,80,.12)'],[W,0,'rgba(200,140,40,.08)'],[0,W,'rgba(200,140,40,.08)'],[W,W,'rgba(255,200,80,.1)']];
+  corners.forEach(function(c){
+    var cg=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],180);
+    cg.addColorStop(0,c[2]);cg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=cg;ctx.fillRect(0,0,W,W);
+  });
+
+  // Subtle vignette
+  var vg=ctx.createRadialGradient(W/2,W/2,W*.22,W/2,W/2,W*.68);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.32)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,W);
+
+  // ── BOARD LINES ──
+  ctx.strokeStyle='#3a1a06';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.lineJoin='round';
+  // Outer square
+  dSq(50,50,440,440);
+  // Middle square
+  dSq(110,110,380,380);
+  // Inner square
+  dSq(170,170,320,320);
+  // Cross lines (4 sides)
+  dLn(245,50,245,170);dLn(245,320,245,440);    // top-bottom
+  dLn(50,245,170,245);dLn(320,245,440,245);    // left-right
+
+  // ── MILL HIGHLIGHTS ──
+  MILLS.forEach(function(m){
+    var pm=m.every(function(i){return B[i]==='p';}),am=m.every(function(i){return B[i]==='a';});
+    if(pm||am){
+      var a=0.55+0.38*Math.abs(Math.sin(mf*.1));
+      ctx.beginPath();
+      m.forEach(function(i,j){if(j===0)ctx.moveTo(PT[i].x,PT[i].y);else ctx.lineTo(PT[i].x,PT[i].y);});
+      ctx.strokeStyle=pm?'rgba(255,255,200,'+a+')':'rgba(100,100,60,'+a+')';
+      ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();ctx.lineWidth=3.5;
+    }
+  });
+
+  // ── INTERSECTION DOTS ──
+  PT.forEach(function(p){
+    ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fillStyle='rgba(50,20,0,.55)';ctx.fill();
+    ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle='rgba(255,200,120,.35)';ctx.fill();
+  });
+
+  // ── VALID MOVE HINTS ──
+  if(active&&!waitRem){
+    PT.forEach(function(p,i){
+      if(isVT(i)&&B[i]===null){
+        ctx.beginPath();ctx.arc(p.x,p.y,18,0,Math.PI*2);
+        ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1.5;ctx.stroke();
+        ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,.22)';ctx.fill();
+      }
+    });
+  }
+
+  // ── REMOVABLE HIGHLIGHTS ──
+  if(waitRem){
+    var rem=getRemovable(remFor);
+    rem.forEach(function(i){
+      var p=PT[i];
+      // Pulsing red ring
+      var pa=0.6+0.4*Math.sin(mf*.18);
+      ctx.beginPath();ctx.arc(p.x,p.y,28,0,Math.PI*2);
+      ctx.strokeStyle='rgba(239,83,80,'+pa+')';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.arc(p.x,p.y,28,0,Math.PI*2);
+      ctx.fillStyle='rgba(239,83,80,.15)';ctx.fill();
+    });
+  }
+
+  // ── SELECTION RING ──
+  if(selIdx!==null&&B[selIdx]==='p'){
+    var sp=PT[selIdx];
+    ctx.beginPath();ctx.arc(sp.x,sp.y,26,0,Math.PI*2);
+    var sg=ctx.createRadialGradient(sp.x,sp.y,0,sp.x,sp.y,26);
+    sg.addColorStop(0,'rgba(255,255,255,.25)');sg.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=sg;ctx.fill();
+    ctx.beginPath();ctx.arc(sp.x,sp.y,26,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,215,0,.8)';ctx.lineWidth=2.5;ctx.stroke();
+  }
+
+  // ── PIECES ──
+  PT.forEach(function(p,i){
+    if(B[i]){
+      var alpha=pieceAlpha[i]!==undefined?pieceAlpha[i]:1;
+      ctx.globalAlpha=alpha;
+      dPiece(p.x,p.y,B[i],i===selIdx);
+      ctx.globalAlpha=1;
+    }
+  });
+
+  // Draw moving piece overlay
+  if(window._movingPiece&&window._movingPiece.active){
+    var mp=window._movingPiece;
+    ctx.save();dPiece(mp.x,mp.y,mp.who,false);ctx.restore();
+  }
+  mf++;
+}
+
+function dSq(x1,y1,x2,y2){
+  ctx.beginPath();ctx.rect(x1,y1,x2-x1,y2-y1);ctx.stroke();
+}
+function dLn(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+
+function dPiece(x,y,who,sel){
+  var r=sel?23:19;
+  // Drop shadow
+  ctx.beginPath();ctx.arc(x+3,y+4,r,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fill();
+  // Main piece gradient
+  var pg=ctx.createRadialGradient(x-r*.32,y-r*.32,r*.05,x+r*.1,y+r*.1,r*1.05);
+  if(who==='p'){
+    pg.addColorStop(0,'#ffffff');pg.addColorStop(.35,'#e8e8e8');
+    pg.addColorStop(.7,'#c0c0c0');pg.addColorStop(1,'#888');
+  }else{
+    pg.addColorStop(0,'#666');pg.addColorStop(.35,'#282828');
+    pg.addColorStop(.7,'#111');pg.addColorStop(1,'#000');
+  }
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=pg;ctx.fill();
+  // Rim
+  ctx.strokeStyle=sel?'rgba(255,215,0,.9)':'rgba(255,255,255,'+(who==='p'?'.35':'.12')+')';
+  ctx.lineWidth=sel?2.5:1.5;ctx.stroke();
+  // Highlight spot
+  ctx.beginPath();ctx.arc(x-r*.32,y-r*.32,r*.35,0,Math.PI*2);
+  ctx.fillStyle=who==='p'?'rgba(255,255,255,.55)':'rgba(255,255,255,.12)';ctx.fill();
+  // Inner depth ring (black pieces)
+  if(who==='a'){
+    ctx.beginPath();ctx.arc(x,y,r*.55,0,Math.PI*2);
+    ctx.strokeStyle='rgba(255,255,255,.08)';ctx.lineWidth=1;ctx.stroke();
+  }
+}
+
+function isVT(i){
+  if(!active||turn!=='p'||aiThink||waitRem)return false;
+  if(phase==='placing')return B[i]===null;
+  if(phase==='moving'){
+    if(selIdx===null)return B[i]==='p';
+    if(cntP('p')===3)return B[i]===null;
+    return B[i]===null&&ADJ[selIdx]&&ADJ[selIdx].indexOf(i)>=0;
+  }
+  return false;
+}
+
+// Render loop
+function rafLoop(){requestAnimationFrame(rafLoop);drawBoard();}
+rafLoop();
+
+// ════════════════════════════════════════════
+// CLICK / TOUCH HANDLER
+// ════════════════════════════════════════════
+function getIdx(cx,cy){
+  var r=cv.getBoundingClientRect();
+  var mx=(cx-r.left)*(490/r.width),my=(cy-r.top)*(490/r.height);
+  var bi=-1,bd=1e9;
+  PT.forEach(function(p,i){var d=(p.x-mx)*(p.x-mx)+(p.y-my)*(p.y-my);if(d<bd){bd=d;bi=i;}});
+  return bd<900?bi:-1;  // 30px radius
+}
+
+function handleClick(cx,cy){
+  var i=getIdx(cx,cy);
+  if(i===-1)return;
+  if(phase==='placing'){
+    if(B[i]!==null){toast2('Position occupied!');return;}
+    sndPlace();
+    animPlace(i,'p',function(){
+      pPlaced++;stopTmr();
+      if(mkMill(i,'p')){sndMill();trigRem('p');}else afterP();
+    });
+  }else if(phase==='moving'){
+    if(selIdx===null){
+      if(B[i]!=='p'){toast2('Select your white piece!');return;}
+      selIdx=i;return;
+    }
+    if(i===selIdx){selIdx=null;return;}
+    if(B[i]==='p'){selIdx=i;return;}
+    if(B[i]!==null){toast2('Position occupied!');return;}
+    var fly=(cntP('p')===3);
+    if(!fly&&!(ADJ[selIdx]&&ADJ[selIdx].indexOf(i)>=0)){toast2('Not adjacent! Select another piece.');return;}
+    var from=selIdx;selIdx=null;
+    sndMove();animMove(from,i,'p',function(){
+      B[from]=null;B[i]='p';stopTmr();
+      if(mkMill(i,'p')){sndMill();trigRem('p');}else afterP();
+    });
+  }
+}
+
+// Animate piece placement
+function animPlace(idx,who,cb){
+  animating=true;
+  B[idx]=who; // place for draw immediately
+  pieceAlpha[idx]=0;
+  var start=performance.now(),dur=200;
+  function step(now){
+    var t=Math.min((now-start)/dur,1);
+    pieceAlpha[idx]=t;
+    if(t<1){requestAnimationFrame(step);}
+    else{delete pieceAlpha[idx];animating=false;if(cb)cb();}
+  }
+  requestAnimationFrame(step);
+}
+
+// Animate piece move (no actual board change yet - just visual)
+function animMove(from,to,who,cb){
+  animating=true;
+  // Smooth piece movement animation
+  var fp=PT[from],tp=PT[to];
+  var dur=280,start=performance.now();
+  // Temporarily hide the piece at 'from' and draw moving piece
+  pieceAlpha[from]=0; // hide source
+  var movingPiece={x:fp.x,y:fp.y,who:who,active:true};
+  window._movingPiece=movingPiece;
+  function step(now){
+    var t=Math.min((now-start)/dur,1);
+    var ease=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    movingPiece.x=fp.x+(tp.x-fp.x)*ease;
+    movingPiece.y=fp.y+(tp.y-fp.y)*ease;
+    if(t<1){requestAnimationFrame(step);}
+    else{
+      window._movingPiece=null;
+      delete pieceAlpha[from];
+      animating=false;
+      if(cb)cb();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+// Animate piece removal
+function animKill(idx,cb){
+  animating=true;
+  var start=performance.now(),dur=320;
+  function step(now){
+    var t=Math.min((now-start)/dur,1);
+    pieceAlpha[idx]=1-t;
+    if(t<1){requestAnimationFrame(step);}
+    else{B[idx]=null;delete pieceAlpha[idx];animating=false;if(cb)cb();}
+  }
+  requestAnimationFrame(step);
+}
+
+// ════════════════════════════════════════════
+// GAME LOGIC
+// ════════════════════════════════════════════
+function mkMill(i,w){return MILLS.some(function(m){return m.indexOf(i)>=0&&m.every(function(k){return B[k]===w;});});}
+function inMill(i,w){return MILLS.some(function(m){return m.indexOf(i)>=0&&m.every(function(k){return B[k]===w;});});}
+function cntP(w){return B.filter(function(v){return v===w;}).length;}
+function canMove(w){
+  var n=cntP(w);
+  if(n===3)return B.some(function(v){return v===null;});
+  return B.some(function(v,i){return v===w&&ADJ[i]&&ADJ[i].some(function(j){return B[j]===null;});});
+}
+function getRemovable(fw){
+  var en=fw==='p'?'a':'p';
+  var nml=B.map(function(v,i){return v===en&&!inMill(i,en)?i:-1;}).filter(function(i){return i>=0;});
+  return nml.length?nml:B.map(function(v,i){return v===en?i:-1;}).filter(function(i){return i>=0;});
+}
+function trigRem(fw){
+  waitRem=true;remFor=fw;
+  var rem=getRemovable(fw);
+  if(!rem.length){waitRem=false;remFor=null;if(fw==='p')afterP();else afterA();return;}
+  setMsg('🔥 MILL! Tap enemy piece to remove ('+rem.length+' available)');
+  if(fw==='p'){sndMill();spawnParts(['🔥','⚔️'],3);}
+  rCH=function(e){handleRem(getIdx(e.clientX,e.clientY));};
+  rTH=function(e){e.preventDefault();handleRem(getIdx(e.touches[0].clientX,e.touches[0].clientY));};
+  cv.addEventListener('click',rCH);
+  cv.addEventListener('touchstart',rTH,{passive:false});
+}
+function handleRem(i){
+  if(i===-1)return;
+  var en=remFor==='p'?'a':'p';
+  if(B[i]!==en){toast2('Select an enemy piece!');return;}
+  if(inMill(i,en)&&!B.every(function(v,k){return v!==en||inMill(k,en);})){toast2('Cannot remove mill piece!');return;}
+  cv.removeEventListener('click',rCH);cv.removeEventListener('touchstart',rTH);
+  var fw=remFor;waitRem=false;remFor=null;
+  // Kill animation then proceed
+  sndRemove();animKill(i,function(){
+    if(fw==='p')afterP();else afterA();
+  });
+}
+function afterP(){
+  updBoardUI();calcWinBar();
+  if(chkWin())return;
+  turn='a';updTurnUI();aiThink=true;
+  startTmr(); // 20s for AI turn too
+  setTimeout(doAI,300+Math.random()*150);
+}
+function afterA(){
+  updBoardUI();calcWinBar();
+  if(chkWin())return;
+  turn='p';chkPhase();updTurnUI();
+  setMsg('Your Turn — place or move a piece');
+  startTmr(); // 20s for player
+}
+
+// TIMER
+function startTmr(){
+  stopTmr();tSec=20;
+  document.getElementById('tmrDiv').style.display='block';updTmrUI();
+  tInt=setInterval(function(){
+    tSec--;updTmrUI();
+    if(tSec<=5)sndTickUrgent();else sndTick();
+    if(tSec<=0){
+      stopTmr();
+      if(turn==='p'){
+        toast2('⏰ Time up! You lose!');sndLose();endGame('a');
+      }else{
+        toast2('⏰ AI too slow! You win!');sndWin();endGame('p');
+      }
+    }
+  },1000);
+}
+function stopTmr(){clearInterval(tInt);tInt=null;document.getElementById('tmrDiv').style.display='none';}
+function updTmrUI(){
+  document.getElementById('tmrNum').textContent=tSec;
+  var ring=document.getElementById('tmrRing');
+  var maxT=parseInt(gameTimer)||30;
+  var offset=Math.PI*2*20*(1-tSec/maxT); // circumference of r=20: ~125.6
+  ring.style.strokeDashoffset=(125.66*(1-tSec/maxT)).toFixed(2);
+  ring.style.stroke=tSec<=5?'#EF5350':tSec<=10?'#FFA726':'var(--g)';
+}
+
+// ════════════════════════════════════════════
+// MINIMAX AI — 3 difficulty levels
+// EASY: random moves
+// MEDIUM: depth 3
+// HARD: depth 7 with advanced heuristics
+// ════════════════════════════════════════════
+function doAI(){
+  // aiThink stays TRUE until setTimeout fires in applyAIMv
+  if(gameDiff==='easy')aiEasy();
+  else if(gameDiff==='medium')aiMedium();
+  else aiHard();
+}
+
+// AI functions now defined in AI ENGINE section below
+
+function applyAIMv(mv,delay){
+  setTimeout(function(){
+    stopTmr(); // Stop AI timer when move applied
+    aiThink=false; // Release HERE after delay so user cannot interfere
+    var res=applyMv(B,mv,'a');B=res.board;
+    if(mv.type==='pl')aPlaced++;
+    if(res.mill){
+      var ri=bestRm(B,'a');
+      if(ri>=0){
+        sndMill();
+        animKill(ri,function(){updBoardUI();chkPhase();afterA();});
+        setMsg('🤖 AI formed MILL!');
+      }else{updBoardUI();chkPhase();afterA();}
+    }else{
+      updBoardUI();chkPhase();afterA();
+    }
+  },delay);
+}
+
+// ════════════════════════════════════════════
+// AI ENGINE - Fixed, No-Freeze Version
+// ════════════════════════════════════════════
+
+// Board evaluation
+function evalBoard(b){
+  var aC=0,pC=0;
+  for(var i=0;i<24;i++){if(b[i]==='a')aC++;else if(b[i]==='p')pC++;}
+  if(pC<=2)return 9000;
+  if(aC<=2)return -9000;
+  var sc=(aC-pC)*15;
+  for(var mi=0;mi<MILLS.length;mi++){
+    var m=MILLS[mi],aM=0,pM=0,eM=0;
+    for(var j=0;j<3;j++){if(b[m[j]]==='a')aM++;else if(b[m[j]]==='p')pM++;else eM++;}
+    if(aM===3)sc+=120;else if(pM===3)sc-=120;
+    else if(aM===2&&eM===1)sc+=35;else if(pM===2&&eM===1)sc-=45;
+    else if(aM===1&&eM===2)sc+=5;else if(pM===1&&eM===2)sc-=5;
+  }
+  // Mobility bonus
+  var aMob=0,pMob=0;
+  for(var i=0;i<24;i++){
+    if(b[i]==='a'&&ADJ[i])for(var j=0;j<ADJ[i].length;j++)if(!b[ADJ[i][j]])aMob++;
+    if(b[i]==='p'&&ADJ[i])for(var j=0;j<ADJ[i].length;j++)if(!b[ADJ[i][j]])pMob++;
+  }
+  sc+=(aMob-pMob)*4;
+  return sc;
+}
+
+// Get all valid AI moves (mill moves first for better pruning)
+function getAIMvs(b,ph,placed){
+  var mvs=[],mill=[],aC=0;
+  for(var i=0;i<24;i++)if(b[i]==='a')aC++;
+  if(ph==='placing'&&placed<9){
+    for(var i=0;i<24;i++){
+      if(b[i]!==null)continue;
+      b[i]='a';
+      var fm=MILLS.some(function(m){return m.indexOf(i)>=0&&m.every(function(k){return b[k]==='a';});});
+      b[i]='p';
+      var bk=MILLS.some(function(m){return m.indexOf(i)>=0&&m.every(function(k){return b[k]==='p';});});
+      b[i]=null;
+      if(fm)mill.push({type:'pl',to:i});
+      else if(bk)mill.push({type:'pl',to:i});
+      else mvs.push({type:'pl',to:i});
+    }
+  }else{
+    var fly=aC===3;
+    for(var f=0;f<24;f++){
+      if(b[f]!=='a')continue;
+      var tgts=[];
+      if(fly){for(var t=0;t<24;t++)if(!b[t])tgts.push(t);}
+      else if(ADJ[f]){for(var j=0;j<ADJ[f].length;j++)if(!b[ADJ[f][j]])tgts.push(ADJ[f][j]);}
+      for(var ti=0;ti<tgts.length;ti++){
+        var t=tgts[ti];
+        b[f]=null;b[t]='a';
+        var fm2=MILLS.some(function(m){return m.indexOf(t)>=0&&m.every(function(k){return b[k]==='a';});});
+        b[t]='p';
+        var bk2=MILLS.some(function(m){return m.indexOf(t)>=0&&m.every(function(k){return b[k]==='p';});});
+        b[f]='a';b[t]=null;
+        if(fm2)mill.push({type:'mv',from:f,to:t});
+        else if(bk2)mill.push({type:'mv',from:f,to:t});
+        else mvs.push({type:'mv',from:f,to:t});
+      }
+    }
+  }
+  return mill.concat(mvs);
+}
+
+function applyMv(b,mv,who){
+  var nb=b.slice();
+  if(mv.type==='pl')nb[mv.to]=who;
+  else{nb[mv.from]=null;nb[mv.to]=who;}
+  var mill=MILLS.some(function(m){return m.indexOf(mv.to)>=0&&m.every(function(k){return nb[k]===who;});});
+  return{board:nb,mill:mill};
+}
+
+function bestRm(b,fw){
+  var en=fw==='a'?'p':'a';
+  var notMill=[],all=[];
+  for(var i=0;i<24;i++){
+    if(b[i]!==en)continue;
+    all.push(i);
+    if(!MILLS.some(function(m){return m.indexOf(i)>=0&&m.every(function(k){return b[k]===en;});}))notMill.push(i);
+  }
+  var opts=notMill.length?notMill:all;
+  if(!opts.length)return -1;
+  // Pick most valuable piece
+  var best=opts[0],bs=-999;
+  for(var i=0;i<opts.length;i++){
+    var sc=0;
+    for(var mi=0;mi<MILLS.length;mi++){
+      var m=MILLS[mi];
+      if(m.indexOf(opts[i])>=0){sc+=m.filter(function(k){return b[k]===en;}).length*4;}
+    }
+    if(sc>bs){bs=sc;best=opts[i];}
+  }
+  return best;
+}
+
+// ── MINIMAX WITH ALPHA-BETA ──
+// CRITICAL: depth controlled by phase to prevent freeze
+function minimax(b,depth,alpha,beta,maxing,ph,aP,pP){
+  var aC=0,pC=0;
+  for(var i=0;i<24;i++){if(b[i]==='a')aC++;else if(b[i]==='p')pC++;}
+  // Terminal checks
+  if(ph!=='placing'&&pC<=2)return 9000+depth;
+  if(ph!=='placing'&&aC<=2)return -(9000+depth);
+  if(depth===0)return evalBoard(b);
+  if(maxing){
+    var mvs=getAIMvs(b,ph,aP);
+    if(!mvs.length)return evalBoard(b);
+    var best=-Infinity;
+    for(var i=0;i<mvs.length;i++){
+      var mv=mvs[i],res=applyMv(b,mv,'a'),nb=res.board;
+      var nAP=aP+(mv.type==='pl'?1:0),nPH=ph;
+      if(res.mill){var ri=bestRm(nb,'a');if(ri>=0){nb=nb.slice();nb[ri]=null;}}
+      if(ph==='placing'&&nAP>=9&&pP>=9)nPH='moving';
+      var s=minimax(nb,depth-1,alpha,beta,false,nPH,nAP,pP);
+      if(s>best)best=s;
+      if(best>alpha)alpha=best;
+      if(beta<=alpha)break;
+    }
+    return best;
+  }else{
+    var pC2=0;for(var i=0;i<24;i++)if(b[i]==='p')pC2++;
+    var pFly=pC2===3;
+    var pMvs=[];
+    if(ph==='placing'&&pP<9){
+      for(var i=0;i<24;i++)if(!b[i])pMvs.push({type:'pl',to:i});
+    }else{
+      for(var f=0;f<24;f++){
+        if(b[f]!=='p')continue;
+        var tgts=[];
+        if(pFly){for(var t=0;t<24;t++)if(!b[t])tgts.push(t);}
+        else if(ADJ[f]){for(var j=0;j<ADJ[f].length;j++)if(!b[ADJ[f][j]])tgts.push(ADJ[f][j]);}
+        for(var ti=0;ti<tgts.length;ti++)pMvs.push({type:'mv',from:f,to:tgts[ti]});
+      }
+    }
+    if(!pMvs.length)return 9000+depth;
+    var best2=Infinity;
+    for(var j=0;j<pMvs.length;j++){
+      var mv2=pMvs[j],res2=applyMv(b,mv2,'p'),nb2=res2.board;
+      var nPP=pP+(mv2.type==='pl'?1:0),nPH2=ph;
+      if(res2.mill){var ri2=bestRm(nb2,'p');if(ri2>=0){nb2=nb2.slice();nb2[ri2]=null;}}
+      if(ph==='placing'&&aP>=9&&nPP>=9)nPH2='moving';
+      var s2=minimax(nb2,depth-1,alpha,beta,true,nPH2,aP,nPP);
+      if(s2<best2)best2=s2;
+      if(best2<beta)beta=best2;
+      if(beta<=alpha)break;
+    }
+    return best2;
+  }
+}
+
+// ── GET BEST MOVE - DEPTH BASED ON PHASE ──
+// PLACING: max depth 3 (many branches, would freeze at depth 7!)
+// MOVING: depth 5-7 (fewer pieces, safe)
+// ENDGAME: depth 9 (very few pieces, fast)
+function getBestMv(){
+  var mvs=getAIMvs(B,phase,aPlaced);
+  if(!mvs.length)return null;
+  var aC=cntP('a'),pC=cntP('p');
+  var depth;
+  if(phase==='placing'){
+    // During placing: many empty spots = exponential explosion at high depth
+    // Use depth 3 max but with aggressive move ordering (mill/block first)
+    depth=3;
+  }else{
+    // Moving/flying phase: much fewer branches
+    depth=(aC<=4||pC<=4)?8:5;
+  }
+  var bestMv=null,bestS=-Infinity;
+  for(var i=0;i<mvs.length;i++){
+    var mv=mvs[i],res=applyMv(B,mv,'a'),nb=res.board;
+    var nAP=aPlaced+(mv.type==='pl'?1:0),nPH=phase;
+    if(res.mill){var ri=bestRm(nb,'a');if(ri>=0){nb=nb.slice();nb[ri]=null;}}
+    if(phase==='placing'&&nAP>=9&&pPlaced>=9)nPH='moving';
+    var s=minimax(nb,depth,-Infinity,Infinity,false,nPH,nAP,pPlaced);
+    if(s>bestS){bestS=s;bestMv=mv;}
+  }
+  return bestMv;
+}
+
+// ── AI DIFFICULTY HANDLERS ──
+function aiEasy(){
+  var mvs=getAIMvs(B,phase,aPlaced);
+  if(!mvs.length){endGame('p');return;}
+  // Easy: 70% random, 30% smart
+  var mv;
+  if(Math.random()<0.3&&mvs.length){
+    mv=getBestMv()||mvs[0];
+  }else{
+    mv=mvs[Math.floor(Math.random()*mvs.length)];
+  }
+  applyAIMv(mv,250+Math.random()*200);
+}
+
+function aiMedium(){
+  var mv=getBestMv();
+  if(!mv){var mvs=getAIMvs(B,phase,aPlaced);mv=mvs[0];}
+  if(!mv){endGame('p');return;}
+  applyAIMv(mv,200+Math.random()*150);
+}
+
+function aiHard(){
+  var mv=getBestMv();
+  if(!mv){var mvs=getAIMvs(B,phase,aPlaced);mv=mvs[0];}
+  if(!mv){endGame('p');return;}
+  applyAIMv(mv,180+Math.random()*120);
+}
+
+
+// ════════════════════════════════════════════
+// PHASE / WIN / END
+// ════════════════════════════════════════════
+function chkPhase(){
+  if(phase==='placing'&&pPlaced>=9&&aPlaced>=9)phase='moving';
+  document.getElementById('phaseT').textContent=phase.toUpperCase();
+  if(phase==='moving'&&(cntP('p')===3||cntP('a')===3))document.getElementById('flyDiv').style.display='block';
+  else document.getElementById('flyDiv').style.display='none';
+}
+function chkWin(){
+  if(phase==='placing')return false;
+  if(cntP('p')<=2){endGame('a');return true;}
+  if(cntP('a')<=2){endGame('p');return true;}
+  if(!canMove('p')){endGame('a');return true;}
+  if(!canMove('a')){endGame('p');return true;}
+  return false;
+}
+function endGame(winner){
+  active=false;aiThink=false;stopTmr();
+  if(!UD)return;
+  UD.games++;
+  var comm=bet>0?Math.round(bet*.05):0,pay=bet-comm;
+  if(winner==='p'){
+    UD.bal+=pay;UD.wins+=pay;
+    addHist('WIN +Rs'+pay,'win');
+    document.getElementById('resIcon').textContent='🏆';
+    document.getElementById('resTitle').textContent='YOU WIN!';
+    document.getElementById('resTitle').style.color='#C8A84B';
+    document.getElementById('resMsg').textContent=bet>0?'Commission: Rs '+comm:'Free game!';
+    document.getElementById('resAmt').textContent=bet>0?'+Rs '+pay:'';
+    sndWin();spawnParts(['🏆','💰','✨','🎉','⭐'],16);
+  }else{
+    if(bet>0){UD.bal=Math.max(0,UD.bal-bet);addHist('LOSS -Rs'+bet,'loss');}
+    sndLose();document.getElementById('resIcon').textContent='💀';
+    document.getElementById('resTitle').textContent='AI WINS';
+    document.getElementById('resTitle').style.color='#EF5350';
+    document.getElementById('resMsg').textContent='Better luck next time!';
+    document.getElementById('resAmt').textContent=bet>0?'-Rs '+bet:'';
+  }
+  saveUD();updBal();
+  setTimeout(function(){openModal('resModal');},winner==='p'?700:250);
+  setMsg(winner==='p'?'YOU WIN! 🏆 Congratulations!':'AI WINS — Try again!');
+}
+
+// ════════════════════════════════════════════
+// UI UPDATES
+// ════════════════════════════════════════════
+function updBoardUI(){
+  var pl=pPlaced<9?9-pPlaced:cntP('p'),al=aPlaced<9?9-aPlaced:cntP('a');
+  document.getElementById('pPcs').textContent=pl;
+  document.getElementById('aPcs').textContent=al;
+  chkPhase();
+}
+function updTurnUI(){
+  var el=document.getElementById('turnT');
+  if(turn==='p'){el.textContent='Your Turn';el.style.color='#C8A84B';}
+  else{
+    el.textContent='AI Thinking...';el.style.color='#EF9A9A';
+    var d=0,iv=setInterval(function(){if(turn!=='a'){clearInterval(iv);return;}d=(d+1)%4;el.textContent='AI Thinking'+'.'.repeat(d);},400);
+  }
+}
+function updBal(){
+  if(!UD)return;
+  var b=UD.bal||0,w=UD.wins||0,g=UD.games||0;
+  ['balEl','balDep','profBal'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=b;});
+  var we=document.getElementById('winEl');if(we)we.textContent=w;
+  ['gmEl','profGm'].forEach(function(id){var el=document.getElementById(id);if(el)el.textContent=g;});
+  var pw=document.getElementById('profWin');if(pw)pw.textContent=w;
+}
+function setMsg(m){document.getElementById('msgBox').textContent=m;}
+
+function calcWinBar(){
+  var sc=evalBoard(B);
+  // sc range roughly -300 to +300
+  var pct=Math.round(50-Math.max(-50,Math.min(50,sc/6)));
+  pct=Math.max(5,Math.min(95,pct));
+  updWinBar(pct,100-pct);
+}
+function updWinBar(pp,ap){
+  document.getElementById('pWinPct').textContent=pp;
+  document.getElementById('aWinPct').textContent=ap;
+  document.getElementById('winBarP').style.width=pp+'%';
+  document.getElementById('winBarA').style.width=ap+'%';
+}
+
+// BET
+function setBet(v,el){
+  bet=v;document.getElementById('betDisp').textContent=v;
+  document.querySelectorAll('.bchip').forEach(function(c){c.classList.remove('on');});
+  if(el)el.classList.add('on');
+  document.getElementById('customBet').value='';
+}
+function setCustomBet(v){var n=parseInt(v);if(n>=0){bet=n;document.getElementById('betDisp').textContent=n;document.querySelectorAll('.bchip').forEach(function(c){c.classList.remove('on');});}}
+
+// HISTORY
+function addHist(txt,type){
+  if(!UD)return;UD.hist.unshift({txt:txt,type:type,t:nt()});if(UD.hist.length>30)UD.hist.pop();
+  saveUD();renderHist();
+}
+function renderHist(){
+  var el=document.getElementById('histEl');
+  if(!UD||!UD.hist||!UD.hist.length){el.innerHTML='<p style="color:rgba(200,168,75,.2);text-align:center;font-size:12px">No transactions yet</p>';return;}
+  el.innerHTML=UD.hist.map(function(h){return'<div class="hrow"><span class="c-'+h.type+'">'+h.txt+'</span><span style="color:var(--d);font-size:10px">'+h.t+'</span></div>';}).join('');
+}
+
+// NAV
+function goPage(n){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});
+  document.querySelectorAll('.bni').forEach(function(b){b.classList.remove('on');});
+  var pg=document.getElementById('pg-'+n);if(pg)pg.classList.add('on');
+  var bn=document.getElementById('bn-'+n);if(bn)bn.classList.add('on');
+  if(n==='spin'){setTimeout(function(){drawWheel(wAngle);updSpinCd();},60);}
+  if(n==='deposit'&&UD)document.getElementById('balDep').textContent=UD.bal||0;
+  if(n==='profile')updBal();
+}
+
+// ════════════════════════════════════════════
+// PAYMENT
+// ════════════════════════════════════════════
+var PINFO={
+  jazzcash:'JazzCash: 0300-XXXXXXX\nAccount: Nine Men Morris\n1. Open JazzCash → Send Money\n2. Enter number above\n3. Screenshot → WhatsApp\n✅ Balance in 30 min',
+  'jazzcash-qr':'JazzCash QR:\n1. Open JazzCash → Scan QR\n2. WhatsApp us for QR code\n3. Pay & send screenshot\n✅ Balance in 30 min',
+  easypaisa:'EasyPaisa: 0310-XXXXXXX\nAccount: Nine Men Morris\n1. Open EasyPaisa → Send Money\n2. Enter number above\n3. Screenshot → WhatsApp\n✅ Balance in 30 min',
+  'easypaisa-qr':'EasyPaisa QR:\n1. Open EasyPaisa → Scan & Pay\n2. WhatsApp us for QR code\n3. Pay & send screenshot\n✅ Balance in 30 min',
+  card:'Visa/Mastercard:\nContact WhatsApp for payment link.\n✅ Balance in 15 min',
+  crypto:'BTC/USDT:\nContact WhatsApp for wallet address.\nSend TX hash after payment.\n✅ Balance in 1 hour'
+};
+function selPay(m,el){
+  selPayM=m;
+  document.querySelectorAll('.pay-card').forEach(function(b){b.classList.remove('sel');});
+  el.classList.add('sel');
+  var pib=document.getElementById('payInfoBox');
+  pib.style.display='block';pib.innerHTML=(PINFO[m]||'').replace(/\n/g,'<br>');
+}
+function setDA(v,el){
+  document.getElementById('depAmt').value=v;
+  document.querySelectorAll('.damt').forEach(function(d){d.classList.remove('on');});
+  if(el)el.classList.add('on');
+}
+function openWit(){if(!UD||(UD.bal||0)<100){toast2('Min balance Rs 100 needed');return;}openModal('witModal');}
+function doDeposit(){
+  var amt=parseInt(document.getElementById('depAmt').value);
+  if(!amt||amt<100){toast2('Minimum deposit Rs 100');return;}
+  if(!selPayM){toast2('Please select a payment method first');return;}
+  var msg='Deposit Rs '+amt+' via '+selPayM+' — Nine Men Morris — '+( CU?CU.email:'');
+  window.open('https://wa.me/923297877948?text='+encodeURIComponent(msg),'_blank');
+  toast2('WhatsApp opened! Send payment screenshot.');
+}
+function doWithdraw(){
+  var amt=parseInt(document.getElementById('wAmt').value);
+  var acc=document.getElementById('wAcc').value.trim();
+  var meth=document.getElementById('wMeth').value;
+  if(!amt||amt<100){toast2('Minimum Rs 100');return;}
+  if(!acc){toast2('Enter account number');return;}
+  if(!UD||amt>(UD.bal||0)){toast2('Insufficient balance: Rs '+(UD?UD.bal:0));return;}
+  var msg='Withdraw Rs '+amt+' via '+meth+' to '+acc+' — User: '+(CU?CU.email:'');
+  window.open('https://wa.me/923297877948?text='+encodeURIComponent(msg),'_blank');
+  UD.bal-=amt;addHist('WIT -Rs'+amt,'wit');saveUD();updBal();closeModal('witModal');toast2('Withdrawal request sent!');
+}
+
+// ════════════════════════════════════════════
+// SPIN WHEEL — always lands on 0 as requested
+// ════════════════════════════════════════════
+var SEGS=[
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 1,000',bg:'#1565C0',t:'#fff'},
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 2,000',bg:'#E65100',t:'#fff'},
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 400',bg:'#2E7D32',t:'#fff'},
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 100',bg:'#F9A825',t:'#000'},
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 2,000',bg:'#AD1457',t:'#fff'},
+  {l:'Rs 0',bg:'#1a1a1a',t:'#666'},{l:'Rs 200',bg:'#00838F',t:'#fff'},
+];
+function drawWheel(angle){
+  wAngle=angle;
+  drawWheelOnCanvas('spinCv',angle);
+  if(document.getElementById('spinModal')&&document.getElementById('spinModal').classList.contains('on'))drawWheelOnCanvas('spinModalCv',spinModalAngle);
+}
+
+function updSpinCd(){
+  var cd=12*3600000,el=Date.now()-(UD?UD.lastSpin||0:0);
+  var box=document.getElementById('spinCD'),btn=document.getElementById('spinBtn');
+  if(!UD||!UD.lastSpin||el>=cd){box.textContent='Ready to spin!';if(btn)btn.disabled=false;}
+  else{
+    var rem=cd-el,h=Math.floor(rem/3600000),m=Math.floor((rem%3600000)/60000),s=Math.floor((rem%60000)/1000);
+    box.textContent='Next spin: '+h+'h '+m+'m '+s+'s';if(btn)btn.disabled=true;
+    setTimeout(updSpinCd,1000);
+  }
+}
+function doSpin(){
+  if(wSpin||!UD)return;
+  if(UD.lastSpin&&(Date.now()-UD.lastSpin)<12*3600000){toast2('Spin available after 12 hours!');return;}
+  wSpin=true;document.getElementById('spinBtn').disabled=true;
+  document.getElementById('spinRes').textContent='Spinning...';
+  // Always land on 0 segment (index 0,2,4,6,8,10 - all even are Rs 0)
+  var n=SEGS.length,arc=2*Math.PI/n;
+  var targetIdx=0; // first Rs 0 segment
+  var spins=(10+Math.floor(Math.random()*4))*2*Math.PI;
+  var targetAngle=2*Math.PI-(targetIdx*arc+arc/2);
+  var cur=((wAngle%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  var diff=(targetAngle-cur+2*Math.PI)%(2*Math.PI);
+  var total=spins+diff,dur=5500,startT=performance.now(),from=wAngle;
+  function raf(now){
+    var t=Math.min((now-startT)/dur,1),ease=1-Math.pow(1-t,4);
+    drawWheel(from+total*ease);
+    if(t<1)requestAnimationFrame(raf);
+    else{
+      wAngle=from+total;drawWheel(wAngle);wSpin=false;
+      UD.lastSpin=Date.now();saveUD();
+      document.getElementById('spinRes').textContent='Result: Rs 0 — Better luck next time!';
+      document.getElementById('spinBtn').disabled=false;
+      toast2('Spin complete: Rs 0. Next in 12 hours!');updSpinCd();
+    }
+  }
+  requestAnimationFrame(raf);
+}
+
+// ════════════════════════════════════════════
+// CHAT
+// ════════════════════════════════════════════
+var CHATRS=[
+  'Hello! I am here 24/7 to assist you. How can I help? 😊',
+  'Great question! Please share more details and I will help you right away.',
+  'I understand your concern. Our team will resolve this as soon as possible! ✅',
+  'For faster support, please contact us directly on WhatsApp. 📱',
+  'Thank you for your patience. We appreciate you playing with us! 🌟',
+  'Ask me anything about game rules, deposits, or withdrawals! 🎮'
+];
+function sendChat(){
+  if(chatLeft<=0){toast2('Chat limit reached. Contact WhatsApp!');return;}
+  var inp=document.getElementById('chatIn'),msg=inp.value.trim();if(!msg)return;
+  var area=document.getElementById('chatBody'),t=nt();
+  area.innerHTML+='<div class="cm cusr">'+msg+'<span class="ct">'+t+'</span></div>';
+  inp.value='';area.scrollTop=9999;
+  var lm=msg.toLowerCase(),r;
+  if(lm.indexOf('withdraw')>=0||lm.indexOf('paise')>=0){r='High traffic right now. Withdrawal processed in 24 hours. Be patient! ⏳';}
+  else if(lm.indexOf('deposit')>=0||lm.indexOf('recharge')>=0){r='Select payment method on Deposit page. Send screenshot to WhatsApp. Balance in 30 min! 💰';}
+  else if(lm.indexOf('win')>=0||lm.indexOf('how')>=0||lm.indexOf('game')>=0){r='Form 3 pieces in a row (mill) to remove enemy pieces! Use HARD AI to practice. 🎮';}
+  else if(lm.indexOf('vip')>=0){r='VIP gives 5-20% cashback & priority withdrawal. Contact WhatsApp to join! 👑';}
+  else if(lm.indexOf('bonus')>=0||lm.indexOf('offer')>=0){r='We have Rs 100 welcome bonus, 10% deposit bonus & Rs 20 referral bonus! 🎁';}
+  else if(lm.indexOf('spin')>=0){r='Lucky Spin is available every 12 hours! Go to Spin page. 🎡';}
+  else if(/^(hi|hello|hey|salam|assalam)/i.test(lm)){r='Hi! Welcome to Nine Men Morris Support! How can I assist today? 😊';}
+  else if(/thanks|thank/i.test(lm)){r='You are most welcome! Happy gaming! 🌟';}
+  else{r=CHATRS[cri%CHATRS.length];cri++;}
+  chatLeft--;document.getElementById('chatCnt').textContent=chatLeft;
+  setTimeout(function(){area.innerHTML+='<div class="cm cbot">'+r+'<span class="ct">'+t+'</span></div>';area.scrollTop=9999;},650);
+}
+
+// ════════════════════════════════════════════
+// REFERRAL / SHARE
+// ════════════════════════════════════════════
+function togRef(){var s=document.getElementById('refSec');s.style.display=s.style.display==='none'?'block':'none';if(s.style.display==='block')setTimeout(function(){s.scrollIntoView({behavior:'smooth'});},100);}
+function doShareRef(){var c=document.getElementById('refCode').textContent;window.open('https://wa.me/?text='+encodeURIComponent('Join Nine Men Morris! Real money game. My code: '+c),'_blank');}
+function doShareIG(){if(navigator.share)navigator.share({title:'Nine Men Morris',text:'Join! Code: '+document.getElementById('refCode').textContent}).catch(function(){});else copyRef();}
+function copyRef(){var c=document.getElementById('refCode').textContent;if(navigator.clipboard)navigator.clipboard.writeText(c).then(function(){toast2('Code copied: '+c);}).catch(function(){toast2('Code: '+c);});else toast2('Code: '+c);}
+
+// ════════════════════════════════════════════
+// PARTICLES
+// ════════════════════════════════════════════
+function spawnParts(ems,cnt){
+  for(var i=0;i<cnt;i++){
+    (function(idx){setTimeout(function(){
+      var p=document.createElement('div');p.className='part';
+      p.textContent=ems[idx%ems.length];p.style.fontSize=(16+Math.random()*14)+'px';
+      p.style.left=(10+Math.random()*80)+'%';p.style.top=(15+Math.random()*55)+'%';
+      p.style.animationDelay=(Math.random()*.5)+'s';
+      p.style.animationDuration=(1.4+Math.random()*.7)+'s';
+      document.body.appendChild(p);setTimeout(function(){p.remove();},2500);
+    },idx*80);})(i);
+  }
+}
+
+// ════════════════════════════════════════════
+// MODAL / TOAST
+// ════════════════════════════════════════════
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(id){document.getElementById(id).classList.remove('on');}
+document.querySelectorAll('.modal').forEach(function(m){m.addEventListener('click',function(e){if(e.target===m)m.classList.remove('on');});});
+var toastT;
+function toast2(m){
+  document.querySelectorAll('.toast').forEach(function(t){t.remove();});
+  var t=document.createElement('div');t.className='toast';t.textContent=m;
+  document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove();},2800);
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+
+// ══════════════════════════════════════════
+// CONNECT START - 5 second countdown
+// ══════════════════════════════════════════
+var _connectTimer=null;
+function doConnect(){
+  sndClick();
+  if(!UD){toast2('Please login first!');return;}
+  if(active&&!confirm('Game is running. Start new game?'))return;
+  var btn=document.getElementById('connectBtn');
+  var ovl=document.getElementById('connectOvl');
+  if(!btn||!ovl)return;
+  btn.disabled=true;
+  ovl.style.display='flex';
+  var cnt=5,bar=document.getElementById('connectBar');
+  if(bar)bar.style.animation='connBar 5s linear forwards';
+  var iv=setInterval(function(){
+    cnt--;
+    sndTick();
+    var txt=document.getElementById('connectTxt');
+    if(txt)txt.textContent='People Connecting... '+cnt+'s';
+    if(cnt<=0){
+      clearInterval(iv);
+      ovl.style.display='none';
+      btn.disabled=false;
+      if(bar){bar.style.animation='none';bar.offsetHeight;bar.style.animation='';}
+      openSetup();
+    }
+  },1000);
+}
+
+// ══════════════════════════════════════════
+// SUPPORT CHAT (777AD style)
+// ══════════════════════════════════════════
+var _suppLeft=8,_suppCri=0;
+var _suppResp=[
+  'Welcome to Nine Men Morris 24/7 Customer Support! How may we assist you today? Thank you for reaching out. 🙏',
+  'I understand your concern. Our team will resolve this right away! Please wait a moment. ✅',
+  'For deposit: Select JazzCash/EasyPaisa, send exact amount, then WhatsApp us screenshot. Balance adds in 30 mins! 💰',
+  'For withdrawal: Minimum Rs 100. Send request with account number on WhatsApp. Processed in 24 hours. 💸',
+  'Your account is secure with industry-standard encryption. Please never share your password. 🔒',
+  'For fastest help, WhatsApp us: +92-329-7877948. We reply within minutes! Available 24/7. 📱',
+  'VIP gives 5-20% cashback, priority withdrawals, dedicated support agent. WhatsApp to upgrade! 👑',
+  'Thank you for contacting Nine Morris Support! Is there anything else I can help you with? 🌟'
+];
+function startSuppChat(){
+  var nm=document.getElementById('suppNameInp');
+  if(!nm||!nm.value.trim()){toast2('Please enter your name!');return;}
+  sndClick();
+  var name=nm.value.trim();
+  document.getElementById('suppNameSection').style.display='none';
+  document.getElementById('suppChatSection').style.display='block';
+  var msgs=document.getElementById('suppMsgs');
+  if(!msgs)return;
+  msgs.innerHTML='';
+  var t=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  // Queue message
+  msgs.innerHTML+='<div style="text-align:center;font-size:10px;color:rgba(255,255,255,.35);margin:8px 0">You are No.1 in queue. Wait time: ~1 minute.</div>';
+  setTimeout(function(){
+    msgs.innerHTML+='<div style="text-align:center;font-size:10px;color:rgba(255,255,255,.35);margin:4px 0">Agent Mahnoor has joined the chat.</div>';
+    setTimeout(function(){
+      msgs.innerHTML+='<div class="cm cbot"><strong>Mahnoor</strong> — Welcome to Nine Men Morris 24/7 Customer Support, <strong>'+name+'</strong>! How may we assist you today? Thank you for reaching out.<span class="ct">'+t+'</span></div>';
+      msgs.scrollTop=9999;
+    },600);
+  },800);
+}
+function sendSuppChat(){
+  if(_suppLeft<=0){toast2('Chat limit reached. WhatsApp: +92-329-7877948');return;}
+  var inp=document.getElementById('suppMsgInp');
+  if(!inp||!inp.value.trim())return;
+  var msg=inp.value.trim();
+  sndClick();
+  var msgs=document.getElementById('suppMsgs');
+  var t=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+  msgs.innerHTML+='<div class="cm cusr">'+msg+'<span class="ct">'+t+'</span></div>';
+  inp.value='';msgs.scrollTop=9999;
+  _suppLeft--;
+  var cl=document.getElementById('suppCntEl');
+  if(cl)cl.textContent=_suppLeft;
+  // Typing indicator
+  var tid=Date.now();
+  msgs.innerHTML+='<div id="ty'+tid+'" class="cm cbot" style="color:rgba(255,255,255,.4);font-style:italic">Mahnoor is typing...</div>';
+  msgs.scrollTop=9999;
+  var lm=msg.toLowerCase();
+  var reply;
+  if(lm.includes('deposit')||lm.includes('recharge'))reply=_suppResp[2];
+  else if(lm.includes('withdraw')||lm.includes('cash'))reply=_suppResp[3];
+  else if(lm.includes('account')||lm.includes('password')||lm.includes('login'))reply=_suppResp[4];
+  else if(lm.includes('whatsapp')||lm.includes('contact')||lm.includes('phone'))reply=_suppResp[5];
+  else if(lm.includes('vip')||lm.includes('upgrade'))reply=_suppResp[6];
+  else if(lm.includes('hi')||lm.includes('hello')||lm.includes('assalam'))reply=_suppResp[0];
+  else if(lm.includes('thank'))reply=_suppResp[7];
+  else{reply=_suppResp[_suppCri%_suppResp.length];_suppCri++;}
+  setTimeout(function(){
+    var ty=document.getElementById('ty'+tid);if(ty)ty.remove();
+    msgs.innerHTML+='<div class="cm cbot"><strong>Mahnoor</strong> — '+reply+'<span class="ct">'+t+'</span></div>';
+    msgs.scrollTop=9999;
+  },1400);
+}
+function openFAQ(type){
+  sndClick();
+  var a={
+    language:'Game is in English. Urdu support coming soon! WhatsApp us for Urdu help.',
+    other:'For any other questions, WhatsApp: +92-329-7877948. Available 24/7!',
+    cashout:'Minimum withdrawal: Rs 100. Request → WhatsApp verify → 24h processing.',
+    reload:'Deposit via JazzCash/EasyPaisa. Screenshot → WhatsApp → Balance in 30 min!'
+  };
+  toast2(a[type]||'WhatsApp us: +92-329-7877948');
+}
+
+
+// ── Gallery image in support chat ──
+function sendSuppImg(input){
+  var file=input.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var msgs=document.getElementById('suppMsgs');
+    if(!msgs)return;
+    var t=new Date().toLocaleTimeString('en-PK',{hour:'2-digit',minute:'2-digit'});
+    msgs.innerHTML+='<div class="cm cusr"><img src="'+e.target.result+'" style="max-width:180px;max-height:150px;border-radius:10px;display:block;margin-bottom:4px"><span class="ct">'+t+'</span></div>';
+    msgs.scrollTop=9999;
+    _suppLeft--;
+    var cl=document.getElementById('suppCntEl');if(cl)cl.textContent=_suppLeft;
+    var tid=Date.now();
+    msgs.innerHTML+='<div id="ty'+tid+'" class="cm cbot" style="font-style:italic;color:#888">Mahnoor is viewing your image...</div>';
+    setTimeout(function(){
+      var ty=document.getElementById('ty'+tid);if(ty)ty.remove();
+      msgs.innerHTML+='<div class="cm cbot"><strong>Mahnoor</strong> — Thank you for the screenshot! 📸 Our team will review it shortly and respond within minutes. Is there anything else you need help with?<span class="ct">'+t+'</span></div>';
+      msgs.scrollTop=9999;
+    },1800);
+  };
+  reader.readAsDataURL(file);
+  input.value='';
+}
+
+resetGame();
+checkAutoLogin();
+
+
+// ════════════════════════════════════════════
+// SPIN MODAL - shows after login
+// ════════════════════════════════════════════
+// showSpinModal defined below
+// closeSpinModal defined below
+function drawWheelModal(){
+  drawWheel(wAngle); // reuse same wheel draw
+}
+
+
+// ════════════════════════════════════════════
+// SPIN MODAL FUNCTIONS
+// ════════════════════════════════════════════
+var spinModalAngle=0, spinModalSpinning=false;
+
+function drawWheelOnCanvas(canvasId, angle){
+  var sc=document.getElementById(canvasId);
+  if(!sc)return;
+  var c=sc.getContext('2d'),n=SEGS.length;
+  var cw=sc.width,ch=sc.height;
+  var cx=cw/2,cy=ch/2,r=Math.min(cw,ch)/2-8;
+  var arc=2*Math.PI/n;
+  c.clearRect(0,0,260,260);
+  // Outer glow ring
+  var grd=c.createRadialGradient(cx,cy,r-2,cx,cy,r+12);
+  grd.addColorStop(0,'#25D366');grd.addColorStop(.7,'#128C7E');grd.addColorStop(1,'rgba(0,0,0,0)');
+  c.beginPath();c.arc(cx,cy,r+12,0,Math.PI*2);c.fillStyle=grd;c.fill();
+  // Shadow
+  c.beginPath();c.arc(cx+2,cy+3,r,0,Math.PI*2);c.fillStyle='rgba(0,0,0,.35)';c.fill();
+  // Segments
+  SEGS.forEach(function(seg,i){
+    var s=angle+i*arc-Math.PI/2,e2=s+arc;
+    c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,r,s,e2);c.closePath();c.fillStyle=seg.bg;c.fill();
+    c.strokeStyle='rgba(37,211,102,.35)';c.lineWidth=2;c.stroke();
+    c.save();c.translate(cx,cy);c.rotate(s+arc/2);c.textAlign='right';c.font='bold 11px Arial';
+    c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=3;c.fillStyle=seg.t;c.fillText(seg.l,r-7,4);c.shadowBlur=0;c.restore();
+  });
+  // Border
+  c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle='#25D366';c.lineWidth=5;c.stroke();
+  // Center hub
+  c.beginPath();c.arc(cx,cy,26,0,Math.PI*2);c.fillStyle='#075E54';c.fill();
+  c.beginPath();c.arc(cx,cy,22,0,Math.PI*2);c.fillStyle='#25D366';c.fill();
+  c.save();c.fillStyle='#fff';c.font='bold 14px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('W',cx,cy);c.restore();
+}
+
+function showSpinModal(){
+  document.getElementById('spinModal').classList.add('on');
+  document.getElementById('spinModalRes').textContent='Prizes: Rs 100, 200, 400, 1000, 2000 — or 0!';
+  document.getElementById('spinModalBtn').disabled=false;
+  document.getElementById('spinModalBtn').textContent='🎰 SPIN NOW!';
+  spinModalAngle=0;
+  drawWheelOnCanvas('spinModalCv',spinModalAngle);
+}
+
+function closeSpinModal(){
+  document.getElementById('spinModal').classList.remove('on');
+}
+
+function doSpinModal(){
+  if(spinModalSpinning||!UD)return;
+  if(UD.lastSpin&&(Date.now()-UD.lastSpin)<12*3600000){
+    toast2('Spin available after 12 hours!');closeSpinModal();return;
+  }
+  spinModalSpinning=true;
+  document.getElementById('spinModalBtn').disabled=true;
+  document.getElementById('spinModalBtn').textContent='🎡 Spinning...';
+  document.getElementById('spinModalRes').textContent='Spinning...';
+  sndSpin&&sndSpin();
+
+  // Always land on Rs 0 (segment index 0,2,4,6 are all Rs 0)
+  var n=SEGS.length,arc=2*Math.PI/n;
+  var targetIdx=0; // Rs 0 segment
+  var spins=(10+Math.floor(Math.random()*4))*2*Math.PI;
+  var targetAngle=2*Math.PI-(targetIdx*arc+arc/2);
+  var cur=((spinModalAngle%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  var diff=(targetAngle-cur+2*Math.PI)%(2*Math.PI);
+  var total=spins+diff,dur=5500,startT=performance.now(),from=spinModalAngle;
+  
+  function raf(now){
+    var t=Math.min((now-startT)/dur,1),ease=1-Math.pow(1-t,4);
+    spinModalAngle=from+total*ease;
+    drawWheelOnCanvas('spinModalCv',spinModalAngle);
+    if(t<0.3&&Math.random()<0.15)sndSpin&&sndSpin();
+    if(t<1){requestAnimationFrame(raf);}
+    else{
+      spinModalAngle=from+total;
+      drawWheelOnCanvas('spinModalCv',spinModalAngle);
+      spinModalSpinning=false;
+      UD.lastSpin=Date.now();saveUD();
+      document.getElementById('spinModalRes').textContent='Result: Rs 0 — Better luck next time!';
+      document.getElementById('spinModalBtn').textContent='Close';
+      document.getElementById('spinModalBtn').onclick=closeSpinModal;
+      toast2('Spin done! Next spin in 12 hours.');
+    }
+  }
+  requestAnimationFrame(raf);
+}
+
+
+
+
+
+</script>
+</body>
+</html>
